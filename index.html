@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巡天星眸 · 基于向量检索的海量天文多媒体交互探索系统</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav id="topnav">
+  <div class="brand"><span class="dot"></span>巡天星眸 <span class="brand-sub" style="font-weight:400;color:var(--gray-400);font-size:12px;margin-left:4px">Sky-Gazer Eyes</span></div>
+  <ul>
+    <li><a href="#s1" data-idx="0">封面</a></li>
+    <li><a href="#s2" data-idx="1">数据洪流</a></li>
+    <li><a href="#s3" data-idx="2">科学产出</a></li>
+    <li><a href="#s4" data-idx="3">智能升华</a></li>
+  </ul>
+  <div class="counter" id="topcounter">01 / 04</div>
+</nav>
+
+<div id="dotnav">
+  <button data-idx="0" data-label="封面" class="active"></button>
+  <button data-idx="1" data-label="数据洪流与技术破局"></button>
+  <button data-idx="2" data-label="科学产出与交互体验"></button>
+  <button data-idx="3" data-label="从寻美到智能"></button>
+</div>
+
+<div id="arrownav">
+  <button id="prevBtn" title="上一页">↑</button>
+  <button id="nextBtn" title="下一页">↓</button>
+</div>
+
+<!-- ============ SLIDE 1 封面 ============ -->
+<section class="slide active" id="s1">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <span class="eyebrow">多媒体技术与应用 · 课程设计汇报</span>
+      <h1 class="hero-title">巡天星眸</h1>
+      <p class="hero-sub">基于向量检索的海量天文多媒体交互探索系统</p>
+      <p class="hero-tag">从「传统关键词检索」跨越到「智能内容相似性检索」，让天文学家找天体不再像大海捞针。</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="goTo(1)">开始探索 ↓</button>
+        <button class="btn btn-ghost" onclick="goTo(3)">查看总结</button>
+      </div>
+      <div class="hero-facts" id="heroFacts">
+        <div class="hero-fact-chip">🔭 LSST 每晚 <b>30TB</b></div>
+        <div class="hero-fact-chip">🗄️ 巡天总量 <b>60PB</b></div>
+        <div class="hero-fact-chip">⭐ LAMOST <b>2500万+</b> 条光谱</div>
+      </div>
+      <div class="scrolldown" onclick="goTo(1)"><div class="chev">⌄</div> 点击此处 / 顶部导航 / 右侧圆点，跳转任意章节</div>
+    </div>
+    <div class="hero-visual">
+      <img src="assets/ppt/deepfield.jpeg" alt="哈勃/韦布深空场：数千个真实星系">
+      <canvas id="starCanvas"></canvas>
+      <div class="cap">真实深空图像 · 一帧画面里有数千个遥远星系，正是「巡天星眸」要检索的多媒体数据本体</div>
+    </div>
+  </div>
+  <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">01 / 04</span></div>
+</section>
+
+<!-- ============ SLIDE 2 数据洪流与技术破局 ============ -->
+<section class="slide" id="s2">
+  <div class="two-col">
+    <!-- LEFT: 数据痛点 -->
+    <div class="reveal">
+      <span class="eyebrow">数据痛点 · Data Pain</span>
+      <h2 class="section-title">数据洪流与技术破局</h2>
+      <p class="section-sub">现代巡天已进入 PB 级时代：LSST 每晚产生 30TB 数据，整期巡天将累积 60PB 影像与光谱、超过 200 亿行星表；LAMOST 郭守敬望远镜已发布 2500 万+ 条光谱，是世界最大的天体光谱库。</p>
+
+      <div class="stat-row">
+        <div class="stat-card" data-count="60" data-suffix="PB"><div class="num"><span class="cnum">0</span>PB</div><div class="label">巡天数据总量</div></div>
+        <div class="stat-card amber" data-count="200" data-suffix="亿+"><div class="num"><span class="cnum">0</span>亿+</div><div class="label">天体目标数量</div></div>
+        <div class="stat-card violet" data-count="30" data-suffix="TB"><div class="num"><span class="cnum">0</span>TB</div><div class="label">LSST 单晚新增数据</div></div>
+        <div class="stat-card" data-count="2500" data-suffix="万+"><div class="num"><span class="cnum">0</span>万+</div><div class="label">LAMOST 已发布光谱数</div></div>
+      </div>
+
+      <div class="pain-grid">
+        <div class="pain-card"><div class="ic">🗄️</div><h4>存不下</h4><p>PB 级图像与光谱数据持续涌入，存储压力巨大</p></div>
+        <div class="pain-card"><div class="ic">🐢</div><h4>查得慢</h4><p>传统关键词检索找一批相似天体要花几个小时</p></div>
+        <div class="pain-card"><div class="ic">🧩</div><h4>找不到</h4><p>跨波段、跨模态天体匹配困难，光学与射电难对应</p></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chead">
+          <h4>📈 真实光谱示例：SDSS 星系发射线光谱（可交互）</h4>
+          <span class="meta">Hα · Hβ · OIII 等发射线</span>
+        </div>
+        <div class="z-slider-row">
+          <label for="zSlider">红移 z = <b id="zVal">0.0403</b></label>
+          <input type="range" id="zSlider" min="0" max="0.15" step="0.0001" value="0.04027">
+          <span class="z-speed" id="zSpeed">对应退行速度 ≈ 12,074 km/s（哈勃近似 v=cz）</span>
+        </div>
+        <div class="chart-wrap"><canvas id="spectrumChart"></canvas></div>
+        <div class="ref-row">
+          <div class="ref-thumb" onclick="openLightbox('assets/ppt/sdss_spectrum.png','原始数据截图：SDSS Plate 1678 / Fiber 425，RA=229.52556 Dec=42.74585，z=0.04027（Starburst Galaxy）')"><img src="assets/ppt/sdss_spectrum.png"></div>
+          <span>原图来自 SDSS SkyServer 真实光谱截图（Plate 1678 / Fiber 425 / MJD 53433，z=0.04027）。上方交互图按真实谱线静止波长 × (1+z) 重建，点击图例可显隐谱线，悬停可读数值。点击缩略图查看原始截图。</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: 核心技术 -->
+    <div class="reveal">
+      <span class="eyebrow" style="background:var(--violet-100);color:var(--violet-600)">核心技术 · Technology</span>
+      <h2 class="section-title">向量检索技术架构</h2>
+      <p class="section-sub">系统分为四层，点击每一层展开说明。架构思想参考 Milvus 向量数据库的流式写入（WAL）与存算分离设计。</p>
+
+      <div class="arch-wrap">
+        <div class="arch-flow" id="archFlow">
+          <div class="arch-step" data-detail="用户上传星系图像或光谱，网关实时接收检索请求，支持 DDL/DML/DQL 多种操作类型分流。">
+            <div class="num-badge">01</div>
+            <div class="body"><h4>前端接入 <span class="tagline">Proxy</span></h4><p>用户上传星系图像 / 光谱，系统实时接收检索请求</p></div>
+          </div>
+          <div class="arch-step" data-detail="类似记账：先写日志（Write-Ahead Log）再处理，保证海量巡天数据在写入过程中一条都不丢，支持故障恢复。">
+            <div class="num-badge">02</div>
+            <div class="body"><h4>流式防丢 <span class="tagline">Streaming + WAL</span></h4><p>WAL 机制保障数据零丢失，流式处理拒绝丢包</p></div>
+          </div>
+          <div class="arch-step" data-detail="原图、光谱与高维特征向量分别落盘到对象存储与向量数据节点，存储与计算解耦，可随数据量线性扩容。">
+            <div class="num-badge">03</div>
+            <div class="body"><h4>无限扩容 <span class="tagline">Data Node + Object Storage</span></h4><p>多媒体数据库 + 对象存储承载 PB 级原图与特征向量</p></div>
+          </div>
+          <div class="arch-step" data-detail="AI 模型把天文图像/光谱提取为高维特征向量，建立 ANN 向量索引，通过向量距离（余弦/欧式）计算相似度，实现毫秒级召回。">
+            <div class="num-badge">04</div>
+            <div class="body"><h4>向量索引 <span class="tagline">Query Node</span></h4><p>AI 特征提取 + 相似度计算，内容级智能检索</p></div>
+          </div>
+        </div>
+        <div class="arch-note">💡 点击任意层级查看详情 &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openLightbox('assets/ppt/milvus_arch.png','参考架构：The Milvus Architecture（Milvus 官方文档，Proxy / Coordinator / Streaming-Query-Data Nodes / WAL / Object Storage）')">查看 Milvus 原始架构图 →</a></div>
+      </div>
+
+      <div class="tech-badges">
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front"><span class="tag">01 流式防丢</span><h4>WAL 机制</h4></div>
+            <div class="flip-face flip-back"><p>Write-Ahead Log 保障数据零丢失：数据先写日志再处理，即使节点宕机也可从日志重放恢复，杜绝巡天数据漏采。</p></div>
+          </div>
+        </div>
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front"><span class="tag">02 向量检索</span><h4>特征 + 相似度</h4></div>
+            <div class="flip-face flip-back"><p>AI 特征提取 + 近似最近邻（ANN）相似度计算，把关键词检索升级为基于内容的智能相似性检索。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">02 / 04</span></div>
+</section>
+
+<!-- ============ SLIDE 3 科学产出与交互体验 ============ -->
+<section class="slide" id="s3">
+  <span class="eyebrow">科学产出 · From Haystack to Discovery</span>
+  <h2 class="section-title">从大海捞针到按图索骥</h2>
+  <p class="section-sub">点击卡片展开真实案例，再用四个子页依次看"能做什么 → 怎么检索 → 怎么融合 → 怎么探索"。</p>
+
+  <div class="subnav" id="s3Subnav" role="tablist" aria-label="科学产出子页">
+    <button type="button" class="subnav-btn active" data-sub="0"><b>01</b>能力总览</button>
+    <button type="button" class="subnav-btn" data-sub="1"><b>02</b>内容检索</button>
+    <button type="button" class="subnav-btn" data-sub="2"><b>03</b>跨模态融合</button>
+    <button type="button" class="subnav-btn" data-sub="3"><b>04</b>数据可视化</button>
+  </div>
+
+  <!-- 子页 01 · 能力总览 -->
+  <div class="subpage active" data-sub="0">
+  <div class="output-grid">
+    <div class="output-card" onclick="toggleCard(this)">
+      <div class="ic">🌟</div><h4>相似天体查找</h4>
+      <p>输入星系图像 → 毫秒级返回相似集合 · 速度提升百万倍</p>
+      <div class="more">查看真实案例 ▾</div>
+      <div class="output-detail">
+        <img src="assets/ppt/alma_archive.png">
+        该能力已在 ALMA 射电档案（Image Morphology Similarity Search）中真实落地：输入一张环状星系形态图，系统即刻返回形态相似的天体缩略图矩阵。
+      </div>
+    </div>
+    <div class="output-card" onclick="toggleCard(this)">
+      <div class="ic">💫</div><h4>异常天体检测</h4>
+      <p>特征空间聚类分析 → 自动揪出离群奇异天体</p>
+      <div class="more">查看真实案例 ▾</div>
+      <div class="output-detail">
+        <img src="assets/ppt/snad_pipeline.png">
+        参考 SNAD 项目基于 ZTF 光变曲线的异常检测流程：特征提取 → PCA + k-D 树聚类 → 自动发现离群的新星 / 特殊类星体，从"人眼找"升级为"机器主动预警"。
+      </div>
+    </div>
+    <div class="output-card" onclick="toggleCard(this)">
+      <div class="ic">🌌</div><h4>跨波段匹配</h4>
+      <p>跨模态特征映射与匹配 · 构建全波段宇宙图谱</p>
+      <div class="more">下方试玩 Demo ▾</div>
+      <div class="output-detail">
+        光学看恒星与尘埃、红外穿透尘埃看热辐射、射电看气体与磁场。下方「跨波段匹配」演示区使用 ESO / NRAO 公开真实观测影像：选择天体后，点击任意波段图上的区域，即可在另一波段图中定位对应天区，并实时计算两段影像的结构相关度。
+      </div>
+    </div>
+  </div>
+
+    <span class="eyebrow" style="background:var(--amber-100);color:var(--amber-600);margin-top:22px">呈现与交互 · User Experience</span>
+    <h2 class="section-title" style="margin-top:6px">让科研人员"用得起来"</h2>
+    <p class="subpage-lead">四类交互范式组成了后面三个子页的演示主线，点击任意卡片可直接跳转到对应演示。</p>
+    <div class="exp-grid">
+      <div class="exp-card jump" data-sub="1"><div class="ic">🖱️</div><h5>以图搜图</h5><p>拖拽截图查找相似星系，零代码门槛</p><span class="jump-hint">前往内容检索 →</span></div>
+      <div class="exp-card jump" data-sub="2"><div class="ic">📊</div><h5>多模态联动</h5><p>点击光谱波峰联动显示对应图像区域</p><span class="jump-hint">前往跨模态融合 →</span></div>
+      <div class="exp-card jump" data-sub="3"><div class="ic">🌐</div><h5>全天空漫游</h5><p>Web 端缩放平移，海量数据交互式可视化</p><span class="jump-hint">前往数据可视化 →</span></div>
+      <div class="exp-card jump" data-sub="3"><div class="ic">🧊</div><h5>三维可视化</h5><p>t-SNE 降维投射星图空间，旋转探索聚类</p><span class="jump-hint">前往数据可视化 →</span></div>
+    </div>
+  </div>
+
+  <!-- 子页 02 · 内容检索 -->
+  <div class="subpage" data-sub="1">
+    <div class="subpage-head"><b>02 · 内容检索</b><span>按"长相"找天体：真实颜色直方图相似检索、以图搜图与真实天体档案库</span></div>
+
+  <!-- 形态相似检索 demo -->
+  <div class="demo-block">
+    <h4>🧬 形态相似检索 Demo <span style="font-size:11px;color:var(--text-mute);font-weight:400" id="morphHeaderCount">（交互范式对标 ALMA Image Morphology Similarity Search，图像为天体档案库真实天体）</span></h4>
+    <p class="dsub">点击任意缩略图作为查询项，或上传一张你自己的图片 → 系统基于颜色直方图真实计算图像相似度 → 右侧面板展示 Top 8 检索结果</p>
+    <div class="morph-algo-note">⚙️ 算法说明：每张图被量化为 4×4×4=64 维 RGB 颜色直方图特征向量，相似度 = 两个归一化直方图的交集（histogram intersection），计算过程真实可复现，但仍属于轻量级内容检索，并非深度学习特征——特此诚实标注。</div>
+    <input type="file" id="morphFileInput" accept="image/*" style="display:none">
+    <div class="morph-upload" id="morphUpload">
+      <span class="micon">📤</span>
+      <div class="mtext"><b>点击或拖拽上传一张星系/星云截图</b><span>将与档案库全部真实天体比对，计算真实颜色直方图相似度</span></div>
+      <img class="morph-upload-preview" id="morphUploadPreview">
+      <button type="button" class="morph-upload-clear" id="morphUploadClear" onclick="event.stopPropagation();clearMorphUpload()">✕ 清除上传</button>
+    </div>
+    <div class="morph-samples" id="morphSamples"></div>
+    <div class="morph-stage">
+      <div class="morph-grid" id="morphGrid"></div>
+      <div class="morph-panel" id="morphPanel"><div class="morph-placeholder">👆 点击左侧任意缩略图，或上传本地图片<br>开始真实的颜色直方图相似检索</div></div>
+    </div>
+  </div>
+
+  <!-- 以图搜图 demo -->
+  <div class="demo-block">
+    <h4>🖱️ 以图搜图 Demo <span style="font-size:11px;color:var(--gray-400);font-weight:400">（真实 ESO 星系影像，点击任意一张触发真实颜色直方图相似检索）</span></h4>
+    <p class="dsub">点击一张星系缩略图 → 系统真实计算颜色直方图特征 → 按相似度重新排序其余缩略图</p>
+    <div class="search-status" id="searchStatus">等待选择查询图像…</div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <!-- 天体档案库 -->
+  <div class="demo-block">
+    <h4>🗂️ 天体档案库 <span style="font-size:11px;color:var(--text-mute);font-weight:400">（真实天体档案，数据来自 ESO / NASA·ESA Hubble / EHT / Wikimedia Commons 公开资料）</span></h4>
+    <p class="dsub">检索、按类型筛选真实天体，点击卡片查看完整档案信息与官方数据来源</p>
+    <div class="archive-toolbar">
+      <input type="text" id="archiveSearch" placeholder="搜索名称 / 类型 / 星座关键词…">
+      <div class="archive-chips" id="archiveChips"></div>
+    </div>
+    <div class="archive-history" id="archiveHistory"></div>
+    <div class="archive-count">共收录 <b id="archiveTotal">0</b> 件真实天体档案 · 当前显示 <b id="archiveShown">0</b> 件</div>
+    <div class="archive-grid" id="archiveGrid"></div>
+    <div class="archive-empty" id="archiveEmpty">未找到匹配的天体，换个关键词试试</div>
+  </div>
+  </div>
+
+  <!-- 子页 03 · 跨模态融合 -->
+  <div class="subpage" data-sub="2">
+    <div class="subpage-head"><b>03 · 跨模态融合</b><span>不同波段、不同模态之间如何对齐与联动</span></div>
+
+  <!-- 跨波段匹配 demo -->
+  <div class="demo-block">
+    <h4>🌈 跨波段匹配 Demo <span style="font-size:11px;color:var(--gray-400);font-weight:400">（真实观测影像，来自 ESO / NRAO / NASA·ESA 公开档案）</span></h4>
+    <p class="dsub">选择一个天体 → 在任意一张波段图上点击一个区域 → 系统在另一波段图中定位同一天区，并真实计算两段影像的结构相关度</p>
+    <div class="xband-objs" id="xbandObjs">
+      <button type="button" class="xband-obj active" data-obj="cena">半人马座 A ｜ 光学 × 射电</button>
+      <button type="button" class="xband-obj" data-obj="orion">猎户座大星云 ｜ 光学 × 红外</button>
+    </div>
+    <div class="xband-stage">
+      <div class="xband-side">
+        <div class="xband-lbl"><b id="xbandLblA">光学 · ESO VLT / FORS2</b><span id="xbandCapA"></span></div>
+        <div class="xband-imgwrap" id="xbandWrapA">
+          <img id="xbandImgA" src="assets/img/optical_cena.jpg" alt="半人马座 A 光学影像">
+          <div class="xband-box" id="xbandBoxA"></div>
+        </div>
+      </div>
+      <div class="xband-side">
+        <div class="xband-lbl"><b id="xbandLblB">射电 · NRAO VLA</b><span id="xbandCapB"></span></div>
+        <div class="xband-imgwrap" id="xbandWrapB">
+          <img id="xbandImgB" src="assets/img/radio_cena.jpg" alt="半人马座 A 射电影像">
+          <div class="xband-box" id="xbandBoxB"></div>
+        </div>
+      </div>
+    </div>
+    <div class="xband-result" id="xbandResult">👆 点击任意一张图像中的区域，开始跨波段匹配</div>
+    <div class="xband-note">⚙️ 匹配原理：两波段影像来自不同望远镜，视场与分辨率各异，系统按各自"核心亮斑质心"做真实对齐后映射点击位置；结构相关度为两段 32×32 灰度切片的归一化互相关（NCC），全部为真实像素计算，不预设匹配结果。</div>
+  </div>
+
+  <!-- 多模态联动 demo -->
+  <div class="demo-block">
+    <h4>📊 多模态联动 Demo</h4>
+    <p class="dsub">点击下方光谱波峰 → 自动联动高亮星系图像上的对应区域</p>
+    <div class="spectrum-link">
+      <div>
+        <div class="chart-wrap" style="height:220px"><canvas id="linkSpectrum"></canvas></div>
+        <div class="peak-hint" id="peakHint">点击谱线上的圆点试试：Hα 对应核区电离气体，OII 对应外盘星形成区…</div>
+      </div>
+      <div class="region-stage">
+        <img src="assets/img/spiral_ngc1365.jpg">
+        <div class="region-box" id="regionBox"></div>
+        <div class="region-caption" id="regionCaption" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- 子页 04 · 数据可视化 -->
+  <div class="subpage" data-sub="3">
+    <div class="subpage-head"><b>04 · 数据可视化</b><span>交互式探索：全天空漫游、三维聚类与光变异常预警</span></div>
+
+  <!-- 全天空漫游 -->
+  <div class="demo-block">
+    <h4>🌐 全天空漫游 Demo <span style="font-size:11px;color:var(--gray-400);font-weight:400">（CDS Aladin Lite · 真实 DSS2 全天巡天数据，实时在线加载）</span></h4>
+    <p class="dsub">输入天体名称（如 M51 / M31 / Crab）或拖拽、滚轮缩放探索真实星空</p>
+    <div class="sky-controls">
+      <input id="skySearch" placeholder="输入天体名称，如 M51、M31、NGC 1365…">
+      <button onclick="skyGo()">定位 →</button>
+      <button class="alt" onclick="skyGo('M1')">蟹状星云</button>
+      <button class="alt" onclick="skyGo('M51')">M51 漩涡星系</button>
+    </div>
+    <div class="sky-wrap">
+      <div id="aladin-div"></div>
+      <div class="sky-fallback" id="skyFallback">
+        <div style="text-align:center;padding:16px">
+          <img src="assets/ppt/lamost_viewer.png" style="max-height:300px;border-radius:10px;margin-bottom:10px">
+          <div>实时星图加载中或网络暂不可达 — 上图为真实 LAMOST Web 可视化终端截图作为参考</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三维可视化 -->
+  <div class="demo-block">
+    <h4>🧊 三维可视化 Demo <span style="font-size:11px;color:var(--gray-400);font-weight:400">（t-SNE 降维聚类，模拟示意 · 可拖拽旋转 / 滚轮缩放）</span></h4>
+    <p class="dsub">高维特征向量经 t-SNE 投射到三维空间，同类天体自然聚簇，离群点即疑似异常天体 · 点击任意光点查看该样本的聚类归属 / 异常判定</p>
+    <div id="cluster3d-wrap"><canvas id="cluster3d"></canvas><div class="cluster-tooltip" id="clusterTooltip"></div></div>
+    <div class="cluster-legend">
+      <span><i style="background:#3B82F6"></i>旋涡星系</span>
+      <span><i style="background:#8B5CF6"></i>椭圆星系</span>
+      <span><i style="background:#F59E0B"></i>并合/不规则星系</span>
+      <span><i style="background:#EF4444"></i>疑似异常天体（离群点）</span>
+    </div>
+  </div>
+
+  <!-- 光变曲线异常检测 -->
+  <div class="demo-block">
+    <h4>📉 光变曲线异常检测 Demo <span style="font-size:11px;color:var(--text-mute);font-weight:400">（模拟示意数据 · 可交互，对应上方异常天体检测卡片）</span></h4>
+    <p class="dsub">切换三类光源：聚类会把与大多数样本形态不同的光变曲线判为离群点并自动预警，参考 SNAD 项目基于 ZTF 光变曲线的真实检测流程</p>
+    <div class="lc-tabs">
+      <button type="button" class="lc-tab active" data-lc="normal">普通脉动变星</button>
+      <button type="button" class="lc-tab" data-lc="steady">普通稳定源</button>
+      <button type="button" class="lc-tab" data-lc="anomaly">离群异常天体</button>
+      <button type="button" class="lc-export" onclick="exportLCCsv()">⬇ 导出当前曲线 CSV</button>
+    </div>
+    <div class="lc-chart-wrap"><canvas id="anomalyLC"></canvas></div>
+    <div class="lc-verdict" id="lcVerdict"></div>
+    <div class="lc-note">⚙️ 三条光变曲线是按 ZTF 巡天中"周期变星 / 稳定源 / 突发增亮事件"的典型形态构造的模拟示意数据（非真实观测），用于说明异常检测交互：聚类会把与大多数样本形态不同的光源判为离群点并自动预警。真实流程见 SNAD 项目。</div>
+  </div>
+  </div>
+
+  <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">03 / 04</span></div>
+</section>
+
+<!-- ============ SLIDE 4 总结与展望 ============ -->
+<section class="slide" id="s4">
+  <span class="eyebrow">总结与展望 · From Beauty to Intelligence</span>
+  <h2 class="section-title">从"寻美"走向"智能"</h2>
+  <p class="section-sub">项目逻辑线清晰：观测宇宙寻找美 → 光谱分析求真 → 多媒体数据库加工数据 → 向量检索实现交互式智能探索。</p>
+
+  <div class="flow-row" id="flowRow">
+    <div class="flow-step"><div class="ic">🔭</div><h4>寻美</h4><p>观测宇宙</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="ic">🌈</div><h4>求真</h4><p>光谱分析</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="ic">💻</div><h4>科学计算</h4><p>数据加工</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="ic">✨</div><h4>智能</h4><p>交互式探索</p></div>
+  </div>
+
+  <div class="pill-chain">
+    <span class="pill p1">多媒体数据库 + 向量检索</span><span class="pill-arrow">→</span>
+    <span class="pill p2">相似查找 / 异常检测</span><span class="pill-arrow">→</span>
+    <span class="pill p3">以图搜图 / 多模态联动</span>
+  </div>
+
+  <p class="tagline-big">让天文科研更高效</p>
+
+  <p class="section-sub" style="text-align:center;margin:0 auto 26px;max-width:720px">
+    用多媒体数据库加向量检索的技术底座，实现相似天体查找和异常检测的科学产出，再通过以图搜图和多模态联动的交互方式，最终让天文科研变得更高效。
+  </p>
+
+  <div class="refs">
+    <div class="ref-card"><a href="https://skyserver.sdss.org/" target="_blank">SDSS SkyServer</a><p>真实光谱示例数据来源</p></div>
+    <div class="ref-card"><a href="https://milvus.io/" target="_blank">Milvus</a><p>开源向量数据库，架构参考</p></div>
+    <div class="ref-card"><a href="https://almascience.nrao.edu/asax/" target="_blank">ALMA Science Archive</a><p>相似天体查找真实落地案例</p></div>
+    <div class="ref-card"><a href="https://snad.space/" target="_blank">SNAD (ZTF)</a><p>异常天体检测方法参考</p></div>
+    <div class="ref-card"><a href="http://www.lamost.org/" target="_blank">LAMOST 郭守敬望远镜</a><p>世界最大光谱巡天数据库</p></div>
+    <div class="ref-card"><a href="https://aladin.cds.unistra.fr/" target="_blank">CDS Aladin Lite</a><p>全天空漫游真实交互组件</p></div>
+    <div class="ref-card"><a href="https://www.eso.org/" target="_blank">ESO</a><p>光学/红外真实观测影像</p></div>
+    <div class="ref-card"><a href="https://public.nrao.edu/" target="_blank">NRAO</a><p>射电波段真实观测影像</p></div>
+    <div class="ref-card"><a href="https://eventhorizontelescope.org/" target="_blank">Event Horizon Telescope</a><p>M87 黑洞真实影像来源</p></div>
+    <div class="ref-card"><a href="https://commons.wikimedia.org/" target="_blank">Wikimedia Commons</a><p>天体档案库补充真实影像来源</p></div>
+  </div>
+
+  <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">04 / 04</span></div>
+</section>
+
+<footer class="end">
+  © 2026 巡天星眸 · 多媒体技术与应用课程设计 &nbsp;|&nbsp; 页面数据尽量采用真实天文台 / 档案系统公开资料，交互效果为课程演示用途
+  <div class="back-top" onclick="goTo(0)">回到顶部 ↑</div>
+</footer>
+
+<div id="lightbox" onclick="closeLightbox(event)">
+  <span class="close">&times;</span>
+  <img id="lightboxImg" src="">
+  <div class="cap" id="lightboxCap"></div>
+</div>
+
+<div class="archive-overlay" id="archiveOverlay" onclick="closeArchiveDetail(event)">
+  <div class="apanel">
+    <span class="aclose" onclick="closeArchiveDetail(event)">&times;</span>
+    <img id="archiveDetailImg" src="">
+    <div class="acontent">
+      <h3 id="archiveDetailName"></h3>
+      <div class="meta-row">
+        <span>类型：<b id="archiveDetailType"></b></span>
+        <span>星座：<b id="archiveDetailConst"></b></span>
+        <span>距离：<b id="archiveDetailDist"></b></span>
+      </div>
+      <p class="adesc" id="archiveDetailDesc"></p>
+      <a class="src-link" id="archiveDetailSrc" href="#" target="_blank">真实数据来源 ↗</a>
+      <button type="button" class="find-similar-btn" onclick="findSimilarFromArchive()">🧬 在形态相似检索中找相似</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/OrbitControls.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
