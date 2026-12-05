@@ -712,7 +712,7 @@ function initAladin(){
   const timeout = setTimeout(()=>{
     if(!settled){ div.style.display='none'; fallback.style.display='flex'; }
   }, 9000);
-  import('https://cdn.jsdelivr.net/npm/aladin-lite@3.9.4/dist/aladin.js')
+  import('../assets/vendor/aladin/aladin.js')
     .then(mod=>{
       const A = mod.default || mod;
       return A.init.then(()=>{
