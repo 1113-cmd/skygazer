@@ -1,23 +1,73 @@
 @echo off
-chcp 65001 >nul
-title å·¡å¤©æ˜Ÿçœ¸ Â· æœ¬åœ°æ¼”ç¤ºæœåŠ¡
+chcp 936 >nul
+title Ñ²ÌìÐÇíø ¡¤ ±¾µØÑÝÊ¾·þÎñ£¨Çë±£³Ö´Ë´°¿Ú¿ªÆô£©
 cd /d "%~dp0"
 
-where python >nul 2>nul
-if %errorlevel% neq 0 (
-  echo ============================================
-  echo   æœªæ£€æµ‹åˆ° Pythonï¼Œæ— æ³•å¯åŠ¨æœ¬åœ°æœåŠ¡ã€‚
-  echo   è¯·æ”¹ç”¨åœ¨çº¿é“¾æŽ¥æ‰“å¼€ï¼Œæˆ–è”ç³»å‡†å¤‡äººå‘˜å®‰è£… Pythonã€‚
-  echo ============================================
-  pause
-  exit /b 1
+rem ------------------------------------------------------------
+rem  Ñ²ÌìÐÇíø ¡¤ Ò»¼üÆô¶¯±¾µØÑÝÊ¾
+rem  ÍêÈ«ÀëÏß£ºÄÚÖÃÃÔÄã·þÎñÆ÷£¬²»ÐèÒªÁªÍø¡¢²»ÐèÒª°²×° Python¡£
+rem  °ÑÕû¸öÎÄ¼þ¼Ð¿½±´µ½ÈÎÒâ Windows µçÄÔ£¬Ë«»÷±¾ÎÄ¼þ¼´¿É¡£
+rem ------------------------------------------------------------
+
+set "STATE=NONE"
+set "PORT="
+for /f "tokens=1,2" %%a in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0assets\vendor\server\pick_port.ps1" 2^>nul') do (
+  set "STATE=%%a"
+  set "PORT=%%b"
 )
 
+if "%PORT%"=="" goto :noport
+if /i "%STATE%"=="RUN" goto :reuse
+if /i "%STATE%"=="FREE" goto :start
+goto :noport
+
+:reuse
+echo ¼ì²âµ½ÑÝÊ¾·þÎñÒÑÔÚÔËÐÐ£¬ÕýÔÚ´ò¿ªä¯ÀÀÆ÷...
+if /i not "%~1"=="--no-browser" start "" "http://127.0.0.1:%PORT%/index.html"
+exit /b 0
+
+:start
 echo ============================================
-echo   å·¡å¤©æ˜Ÿçœ¸ Â· æ­£åœ¨å¯åŠ¨æœ¬åœ°æ¼”ç¤ºæœåŠ¡...
-echo   å¦‚æžœå¼¹å‡ºé˜²ç«å¢™æç¤ºï¼Œè¯·ç‚¹"å…è®¸è®¿é—®"
-echo   å…³é—­è¿™ä¸ªé»‘è‰²çª—å£å³å¯åœæ­¢æ¼”ç¤ºæœåŠ¡
+echo   Ñ²ÌìÐÇíø ¡¤ ÕýÔÚÆô¶¯±¾µØÑÝÊ¾£¨ÀëÏßÄ£Ê½£©
+echo.
+echo   ä¯ÀÀÆ÷»á×Ô¶¯´ò¿ª£»Èç¹ûÃ»ÓÐ£¬ÇëÊÖ¶¯·ÃÎÊ£º
+echo   http://127.0.0.1:%PORT%/index.html
+echo.
+echo   ÑÝÊ¾ÆÚ¼äÇë±£³Ö´Ë´°¿Ú¿ªÆô£¬¹Ø±Õ´°¿Ú¼´Í£Ö¹·þÎñ
 echo ============================================
-start "" http://localhost:8767/index.html
-python -m http.server 8767
+if /i not "%~1"=="--no-browser" start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Milliseconds 900; Start-Process 'http://127.0.0.1:%PORT%/index.html'"
+
+if exist "%~dp0assets\vendor\server\miniserve.exe" goto :miniserve
+echo ÌáÊ¾£ºÎ´ÕÒµ½ÄÚÖÃ·þÎñÆ÷ÎÄ¼þ£¬³¢ÊÔ¸ÄÓÃ Python Æô¶¯...
+where python >nul 2>nul
+if errorlevel 1 goto :nopython
+python -m http.server %PORT% --bind 127.0.0.1
+goto :stopped
+
+:miniserve
+"%~dp0assets\vendor\server\miniserve.exe" --port %PORT% --interfaces 127.0.0.1 --index index.html --quiet "%~dp0."
+goto :stopped
+
+:noport
+echo.
+echo [´íÎó] ¶Ë¿Ú 8767-8769 ¶¼±»ÆäËû³ÌÐòÕ¼ÓÃÁË£¬ÎÞ·¨Æô¶¯ÑÝÊ¾·þÎñ¡£
+echo Çë¹Ø±ÕÆäËû³ÌÐòºóÖØÊÔ¡£
+echo.
 pause
+exit /b 1
+
+:nopython
+echo.
+echo [´íÎó] Î´ÕÒµ½ÄÚÖÃ·þÎñÆ÷ÎÄ¼þ£º
+echo   %~dp0assets\vendor\server\miniserve.exe
+echo.
+echo ÇëÈ·ÈÏ¿½±´ÁËÕû¸öÎÄ¼þ¼Ð£¨assets ÎÄ¼þ¼Ð²»ÄÜÂ©£©£¬²»ÒªÖ»¿½±´ index.html¡£
+echo.
+pause
+exit /b 1
+
+:stopped
+echo.
+echo ÑÝÊ¾·þÎñÒÑÍ£Ö¹¡£°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú¡£
+pause >nul
+exit /b
