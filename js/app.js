@@ -705,12 +705,26 @@ function requestAladinInit(){
   if(aladinReady) createAladinInstance();
 }
 window.requestAladinInit = requestAladinInit;
-function initAladin(){
+function showSkyFallback(){
   const fallback = document.getElementById('skyFallback');
   const div = document.getElementById('aladin-div');
+  const msg = document.getElementById('skyFallbackMsg');
+  if(div) div.style.display='none';
+  if(fallback) fallback.style.display='flex';
+  if(msg && location.protocol === 'file:'){
+    msg.textContent = '⚠️ 正在直接双击打开 HTML 文件，浏览器安全限制使实时星图组件无法加载。请双击「启动演示.bat」从本地服务启动后再看，实时星图即可正常显示。上图为真实 LAMOST Web 可视化终端截图作为参考';
+  }
+}
+function initAladin(){
+  const div = document.getElementById('aladin-div');
+  const fallback = document.getElementById('skyFallback');
   let settled = false;
+  if(location.protocol === 'file:'){
+    showSkyFallback();
+    return;
+  }
   const timeout = setTimeout(()=>{
-    if(!settled){ div.style.display='none'; fallback.style.display='flex'; }
+    if(!settled) showSkyFallback();
   }, 9000);
   import('../assets/vendor/aladin/aladin.js')
     .then(mod=>{
@@ -724,7 +738,7 @@ function initAladin(){
     })
     .catch(err=>{
       console.warn('Aladin Lite 加载失败，使用静态截图兜底', err);
-      div.style.display='none'; fallback.style.display='flex';
+      showSkyFallback();
     });
 }
 /* 常见演示天体的真实 J2000 坐标（赤经/赤纬，单位：度），供 Sesame 联机解析不可用时直接定位 */
