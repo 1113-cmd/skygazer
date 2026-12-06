@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>巡天星眸 · 基于向量检索的海量天文多媒体交互探索系统</title>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
 </head>
 <body>
@@ -47,9 +47,9 @@
         <button class="btn btn-ghost" onclick="goTo(3)">查看总结</button>
       </div>
       <div class="hero-facts" id="heroFacts">
-        <div class="hero-fact-chip">🔭 LSST 每晚 <b>30TB</b></div>
-        <div class="hero-fact-chip">🗄️ 巡天总量 <b>60PB</b></div>
-        <div class="hero-fact-chip">⭐ LAMOST <b>2500万+</b> 条光谱</div>
+        <div class="hero-fact-chip">🔭 Rubin/LSST 每晚 <b>约 20TB</b> 原始数据</div>
+        <div class="hero-fact-chip">🗄️ 巡天原始影像累计 <b>60PB</b></div>
+        <div class="hero-fact-chip">⭐ LAMOST <b>3082 万+</b> 条光谱</div>
       </div>
       <div class="scrolldown" onclick="goTo(1)"><div class="chev">⌄</div> 点击此处 / 顶部导航 / 右侧圆点，跳转任意章节</div>
     </div>
@@ -69,13 +69,13 @@
     <div class="reveal">
       <span class="eyebrow">数据痛点 · Data Pain</span>
       <h2 class="section-title">数据洪流与技术破局</h2>
-      <p class="section-sub">现代巡天已进入 PB 级时代：LSST 每晚产生 30TB 数据，整期巡天将累积 60PB 影像与光谱、超过 200 亿行星表；LAMOST 郭守敬望远镜已发布 2500 万+ 条光谱，是世界最大的天体光谱库。</p>
+      <p class="section-sub">现代巡天已进入 PB 级时代：Rubin/LSST 每晚产生约 20TB 原始数据，十年巡天累计约 60PB 原始影像（经处理的数据产品约 500PB），预计编目约 370 亿个天体；LAMOST 郭守敬望远镜 DR13 已发布 3082 万条光谱，连续 12 年保持世界最大天体光谱库。</p>
 
       <div class="stat-row">
-        <div class="stat-card" data-count="60" data-suffix="PB"><div class="num"><span class="cnum">0</span>PB</div><div class="label">巡天数据总量</div></div>
-        <div class="stat-card amber" data-count="200" data-suffix="亿+"><div class="num"><span class="cnum">0</span>亿+</div><div class="label">天体目标数量</div></div>
-        <div class="stat-card violet" data-count="30" data-suffix="TB"><div class="num"><span class="cnum">0</span>TB</div><div class="label">LSST 单晚新增数据</div></div>
-        <div class="stat-card" data-count="2500" data-suffix="万+"><div class="num"><span class="cnum">0</span>万+</div><div class="label">LAMOST 已发布光谱数</div></div>
+        <div class="stat-card" data-count="60" data-suffix="PB"><div class="num"><span class="cnum">0</span>PB</div><div class="label">LSST 巡天原始影像总量</div></div>
+        <div class="stat-card amber" data-count="370" data-suffix="亿"><div class="num"><span class="cnum">0</span>亿</div><div class="label">LSST 预计编目天体数</div></div>
+        <div class="stat-card violet" data-count="20" data-suffix="TB"><div class="num"><span class="cnum">0</span>TB</div><div class="label">Rubin 单晚原始数据</div></div>
+        <div class="stat-card" data-count="3082" data-suffix="万"><div class="num"><span class="cnum">0</span>万</div><div class="label">LAMOST DR13 光谱总数</div></div>
       </div>
 
       <div class="pain-grid">
@@ -86,18 +86,18 @@
 
       <div class="chart-card">
         <div class="chead">
-          <h4>📈 真实光谱示例：SDSS 星系发射线光谱（可交互）</h4>
-          <span class="meta">Hα · Hβ · OIII 等发射线</span>
+          <h4>📈 真实观测光谱：SDSS 星系发射线光谱（可拖动红移）</h4>
+          <span class="meta">SDSS DR18 · Plate 1678 / Fiber 425 · GALAXY / STARBURST</span>
         </div>
         <div class="z-slider-row">
           <label for="zSlider">红移 z = <b id="zVal">0.0403</b></label>
-          <input type="range" id="zSlider" min="0" max="0.15" step="0.0001" value="0.04027">
-          <span class="z-speed" id="zSpeed">对应退行速度 ≈ 12,074 km/s（哈勃近似 v=cz）</span>
+          <input type="range" id="zSlider" min="0" max="0.15" step="0.0001" value="0.04027193">
+          <span class="z-speed" id="zSpeed">SDSS 实测红移 z = 0.04027（原始观测）</span>
         </div>
         <div class="chart-wrap"><canvas id="spectrumChart"></canvas></div>
         <div class="ref-row">
-          <div class="ref-thumb" onclick="openLightbox('assets/ppt/sdss_spectrum.png','原始数据截图：SDSS Plate 1678 / Fiber 425，RA=229.52556 Dec=42.74585，z=0.04027（Starburst Galaxy）')"><img src="assets/ppt/sdss_spectrum.png"></div>
-          <span>原图来自 SDSS SkyServer 真实光谱截图（Plate 1678 / Fiber 425 / MJD 53433，z=0.04027）。上方交互图按真实谱线静止波长 × (1+z) 重建，点击图例可显隐谱线，悬停可读数值。点击缩略图查看原始截图。</span>
+          <div class="ref-thumb" onclick="openLightbox('assets/ppt/sdss_spectrum.png','原始数据截图：SDSS Plate 1678 / Fiber 425，RA=229.52556 Dec=42.74585，z=0.04027（Starburst Galaxy）')"><img src="assets/ppt/sdss_spectrum.png" alt="SDSS 光谱原始截图"></div>
+          <span>曲线是 SDSS DR18 光谱文件中的 <b>3857 个真实观测像素</b>（未做随机合成）。拖动滑块只做红移坐标变换 x = λ<sub>obs</sub>×(1+z)/(1+z<sub>obs</sub>)，使谱线按物理规律整体移动；流量保持观测值。点击缩略图查看原始截图。</span>
         </div>
       </div>
     </div>
@@ -106,7 +106,7 @@
     <div class="reveal">
       <span class="eyebrow" style="background:var(--violet-100);color:var(--violet-600)">核心技术 · Technology</span>
       <h2 class="section-title">向量检索技术架构</h2>
-      <p class="section-sub">系统分为四层，点击每一层展开说明。架构思想参考 Milvus 向量数据库的流式写入（WAL）与存算分离设计。</p>
+      <p class="section-sub">系统分为四层，点击每一层展开说明。<b>参考架构（本演示未部署）</b>：设计思想参考 Milvus 的流式写入（WAL）与存算分离；演示中真实运行的是浏览器内的颜色直方图检索、ANN 原型与归一化互相关匹配。</p>
 
       <div class="arch-wrap">
         <div class="arch-flow" id="archFlow">
@@ -127,7 +127,7 @@
             <div class="body"><h4>向量索引 <span class="tagline">Query Node</span></h4><p>AI 特征提取 + 相似度计算，内容级智能检索</p></div>
           </div>
         </div>
-        <div class="arch-note">💡 点击任意层级查看详情 &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openLightbox('assets/ppt/milvus_arch.png','参考架构：The Milvus Architecture（Milvus 官方文档，Proxy / Coordinator / Streaming-Query-Data Nodes / WAL / Object Storage）')">查看 Milvus 原始架构图 →</a></div>
+        <div class="arch-note">💡 点击任意层级查看详情 &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openLightbox('assets/ppt/milvus_arch.png','参考架构：The Milvus Architecture（Milvus 官方文档，Proxy / Coordinator / Streaming-Query-Data Nodes / WAL / Object Storage）')">查看 Milvus 原始架构图 →</a><span style="color:var(--amber-500);font-weight:600;margin-left:6px">参考架构，本演示未部署</span></div>
       </div>
 
       <div class="tech-badges">
@@ -163,8 +163,9 @@
           <span>距离计算 <b id="vqOps">0</b> 次</span>
           <span>本机耗时 <b id="vqTime">0</b> ms</span>
           <span>命中 <b id="vqHits">0</b> 个</span>
+          <span>ANN 平均召回 <b id="vqRecall">—</b></span>
         </div>
-        <div class="ref-row"><span>点阵为模拟特征空间（固定随机种子生成，非真实天体坐标）；扫描次数、距离排序与耗时均为本机真实计算，用于演示「分区索引只扫局部、减少距离计算」的原理。</span></div>
+        <div class="ref-row"><span>点阵为模拟特征空间（固定随机种子生成，非真实天体坐标）；扫描次数、距离排序与耗时均为本机真实计算，用于演示「分区索引只扫局部、减少距离计算」的原理。平均召回率 = 200 个固定随机查询点上分区索引 Top-6 与精确 KNN Top-6 的重合比例，同样为本机真实计算。</span></div>
       </div>
     </div>
   </div>
@@ -235,6 +236,7 @@
     <h4>🧬 形态相似检索 Demo <span style="font-size:11px;color:var(--text-mute);font-weight:400" id="morphHeaderCount">（交互范式对标 ALMA Image Morphology Similarity Search，图像为天体档案库真实天体）</span></h4>
     <p class="dsub">点击任意缩略图作为查询项，或上传一张你自己的图片 → 系统基于颜色直方图真实计算图像相似度 → 右侧面板展示 Top 8 检索结果</p>
     <div class="morph-algo-note">⚙️ 算法说明：每张图被量化为 4×4×4=64 维 RGB 颜色直方图特征向量，相似度 = 两个归一化直方图的交集（histogram intersection），计算过程真实可复现，但仍属于轻量级内容检索，并非深度学习特征——特此诚实标注。</div>
+    <div class="morph-metric" id="morphMetric">📊 留一法评估：特征库计算完成后显示真实 Precision@8…</div>
     <input type="file" id="morphFileInput" accept="image/*" style="display:none">
     <div class="morph-upload" id="morphUpload">
       <span class="micon">📤</span>
@@ -420,6 +422,8 @@
     <div class="ref-card"><a href="https://commons.wikimedia.org/" target="_blank">Wikimedia Commons</a><p>天体档案库补充真实影像来源</p></div>
   </div>
 
+  <p class="attrib">图片来源与许可：ESO 影像 © ESO，CC BY 4.0；NASA / ESA 哈勃等影像按其公开使用政策；SDSS 光谱数据来自 SDSS DR18 公共数据发布（Plate 1678 / Fiber 425）；NRAO 射电影像 © NRAO / AUI / NSF；EHT M87 影像 © EHT Collaboration；Wikimedia Commons 图片遵循各自 CC 许可。页面内所有影像与光谱均来自上述公开渠道，仅用于课程教学演示。</p>
+
   <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">04 / 04</span></div>
 </section>
 
@@ -455,6 +459,7 @@
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/OrbitControls.js"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/spectrum-data.js?v=1"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

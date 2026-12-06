@@ -111,38 +111,33 @@ document.querySelectorAll('.stat-card[data-count]').forEach(c=>statObserver.obse
   resize(); requestAnimationFrame(draw);
 })();
 
-/* ---------- 真实谱线数据（静止波长 Å，物理常数） ---------- */
-let currentZ = 0.04027; // 来自 SDSS Plate 1678 / Fiber 425 截图，可通过红移滑块调整
+/* ---------- 真实 SDSS DR18 光谱（观测帧，来自 js/spectrum-data.js） ----------
+   Plate 1678 / Fiber 425 / MJD 53433，z=0.04027193，GALAXY / STARBURST。
+   曲线是真实观测像素，未做任何随机合成；滑块只做红移坐标变换
+   x = λ_obs × (1+z)/(1+z_obs)，流量保持观测值。 */
+const SDSS_SPEC = window.SDSS_SPECTRUM || null;
+const SDSS_Z = SDSS_SPEC ? SDSS_SPEC.z : 0.04027193;
+let currentZ = SDSS_Z;
+
+/* 该光谱中实测到的主要发射线（静止波长 Å，物理常数） */
 const LINES = [
-  {name:'OII',   rest:3727, rel:0.30, color:'#2563EB'},
-  {name:'NeIII', rest:3869, rel:0.10, color:'#64748B'},
-  {name:'Hδ',    rest:4102, rel:0.08, color:'#64748B'},
-  {name:'Hγ',    rest:4340, rel:0.12, color:'#3B82F6'},
-  {name:'Hβ',    rest:4861, rel:0.18, color:'#3B82F6'},
-  {name:'OIII',  rest:4959, rel:0.16, color:'#8B5CF6'},
-  {name:'OIII',  rest:5007, rel:0.30, color:'#8B5CF6'},
-  {name:'HeI',   rest:5876, rel:0.08, color:'#64748B'},
-  {name:'OI',    rest:6300, rel:0.09, color:'#64748B'},
-  {name:'Hα',    rest:6563, rel:1.00, color:'#EF4444'},
-  {name:'NII',   rest:6548, rel:0.22, color:'#F59E0B'},
-  {name:'NII',   rest:6584, rel:0.33, color:'#F59E0B'},
-  {name:'SII',   rest:6717, rel:0.14, color:'#FF9500'},
-  {name:'SII',   rest:6731, rel:0.12, color:'#FF9500'},
-  {name:'ArIII', rest:7135, rel:0.06, color:'#64748B'}
+  {name:'OII',   rest:3727, color:'#2563EB'},
+  {name:'NeIII', rest:3869, color:'#64748B'},
+  {name:'Hδ',    rest:4102, color:'#64748B'},
+  {name:'Hγ',    rest:4340, color:'#3B82F6'},
+  {name:'Hβ',    rest:4861, color:'#3B82F6'},
+  {name:'OIII',  rest:4959, color:'#8B5CF6'},
+  {name:'OIII',  rest:5007, color:'#8B5CF6'},
+  {name:'OI',    rest:6300, color:'#64748B'},
+  {name:'Hα',    rest:6563, color:'#EF4444'},
+  {name:'NII',   rest:6548, color:'#F59E0B'},
+  {name:'SII',   rest:6717, color:'#FF9500'}
 ];
 function buildSpectrum(z){
   z = z===undefined ? currentZ : z;
-  const pts = [];
-  for(let x=3800; x<=9200; x+=6){
-    let flux = 55 + Math.sin(x*0.01)*4 + (Math.random()*6);
-    LINES.forEach(l=>{
-      const obs = l.rest*(1+z);
-      const sigma = 9;
-      flux += l.rel*1550*Math.exp(-Math.pow(x-obs,2)/(2*sigma*sigma));
-    });
-    pts.push({x, y:Math.max(0,flux)});
-  }
-  return pts;
+  if(!SDSS_SPEC) return [];
+  const scale = (1+z)/(1+SDSS_SPEC.z);
+  return SDSS_SPEC.points.map(p=>({x:p[0]*scale, y:p[1]}));
 }
 let SPECTRUM_DATA = buildSpectrum();
 
@@ -151,8 +146,14 @@ function peakMarkers(z, data){
   data = data || SPECTRUM_DATA;
   return LINES.map(l=>{
     const obs = l.rest*(1+z);
-    const near = data.reduce((a,b)=>Math.abs(b.x-obs)<Math.abs(a.x-obs)?b:a);
-    return {x:obs, y:near.y, name:l.name, color:l.color};
+    const win = 4*(1+z);
+    let peak = null;
+    for(const p of data){
+      if(Math.abs(p.x-obs)>win) continue;
+      if(!peak || p.y>peak.y) peak = p;
+    }
+    if(!peak) peak = data.reduce((a,b)=>Math.abs(b.x-obs)<Math.abs(a.x-obs)?b:a);
+    return {x:peak.x, y:peak.y, name:l.name, color:l.color};
   });
 }
 
@@ -178,17 +179,19 @@ function initSpectrumChart(){
       interaction:{mode:'nearest', intersect:true},
       plugins:{
         legend:{display:true, position:'bottom', labels:{boxWidth:10, font:{size:10}}},
-        tooltip:{callbacks:{label:(c)=>{
+        tooltip:{callbacks:{
+          title:(items)=> items.length ? `λ = ${Number(items[0].parsed.x).toFixed(1)} Å` : '',
+          label:(c)=>{
           if(c.dataset.label==='发射线峰值'){
             const m = mainChart.data.datasets[1].data[c.dataIndex];
             return `${m.name}  λ=${m.x.toFixed(0)}Å`;
           }
-          return `flux=${c.parsed.y.toFixed(0)}`;
+          return `流量 ${c.parsed.y.toFixed(1)} ×10⁻¹⁷`;
         }}}
       },
       scales:{
-        x:{type:'linear', title:{display:true,text:'波长 Wavelength (Å)',font:{size:11}}, ticks:{font:{size:10}}},
-        y:{title:{display:true,text:'流量 Flux',font:{size:11}}, ticks:{font:{size:10}}}
+        x:{type:'linear', title:{display:true,text:'观测波长 Wavelength (Å)',font:{size:11}}, ticks:{font:{size:10}, maxTicksLimit:8}},
+        y:{title:{display:true,text:'流量 Flux (10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹)',font:{size:10}}, ticks:{font:{size:10}}}
       }
     }
   });
@@ -202,17 +205,32 @@ function updateSpectrumZ(z){
     mainChart.data.datasets[0].data = SPECTRUM_DATA;
     mainChart.data.datasets[1].data = markers;
     mainChart.data.datasets[1].pointBackgroundColor = markers.map(m=>m.color);
-    mainChart.update();
+    mainChart.update('none');
   }
   const zValEl = document.getElementById('zVal');
   const zSpeedEl = document.getElementById('zSpeed');
   if(zValEl) zValEl.textContent = z.toFixed(4);
-  if(zSpeedEl) zSpeedEl.textContent = `对应退行速度 ≈ ${Math.round(z*299792).toLocaleString('zh-CN')} km/s（哈勃近似 v=cz）`;
+  const isOrig = Math.abs(z - SDSS_Z) < 1e-6;
+  if(zSpeedEl) zSpeedEl.textContent = isOrig
+    ? `SDSS 实测红移 z = ${SDSS_Z.toFixed(5)}（原始观测）`
+    : `假设红移 z=${z.toFixed(4)}，v≈${Math.round(z*299792).toLocaleString('zh-CN')} km/s（v=cz）`;
 }
 function initZSlider(){
   const slider = document.getElementById('zSlider');
-  if(!slider) return;
-  slider.addEventListener('input', ()=> updateSpectrumZ(parseFloat(slider.value)));
+  if(!slider){
+    updateSpectrumZ(currentZ);
+    return;
+  }
+  slider.value = String(SDSS_Z);
+  let raf = 0;
+  const paint = ()=>{
+    raf = 0;
+    updateSpectrumZ(parseFloat(slider.value));
+  };
+  slider.addEventListener('input', ()=>{
+    if(!raf) raf = requestAnimationFrame(paint);
+  });
+  updateSpectrumZ(SDSS_Z);
 }
 
 
@@ -726,20 +744,37 @@ function initAladin(){
   const timeout = setTimeout(()=>{
     if(!settled) showSkyFallback();
   }, 9000);
-  import('../assets/vendor/aladin/aladin.js')
-    .then(mod=>{
-      const A = mod.default || mod;
-      return A.init.then(()=>{
-        AladinLib = A;
-        aladinReady = true;
-        settled = true; clearTimeout(timeout);
-        if(aladinWantInit) createAladinInstance();
-      });
-    })
-    .catch(err=>{
-      console.warn('Aladin Lite 加载失败，使用静态截图兜底', err);
+  /* 课堂电脑可能无外网：先做一次 3.5s 可达性探测，失败就直接用本地真实截图兜底，避免黑屏 */
+  const reachable = new Promise(resolve=>{
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>{ ctrl.abort(); resolve(false); }, 3500);
+    fetch('https://alasky.cds.unistra.fr/', { mode:'no-cors', cache:'no-store', signal:ctrl.signal })
+      .then(()=>{ clearTimeout(t); resolve(true); })
+      .catch(()=>{ clearTimeout(t); resolve(false); });
+  });
+  reachable.then(ok=>{
+    if(!ok){
+      settled = true; clearTimeout(timeout);
+      const msg = document.getElementById('skyFallbackMsg');
+      if(msg) msg.textContent = '未检测到外网连接（或天文数据服务器不可达）— 上图为真实 LAMOST Web 可视化终端截图作为参考，不影响其他演示';
       showSkyFallback();
-    });
+      return;
+    }
+    import('../assets/vendor/aladin/aladin.js')
+      .then(mod=>{
+        const A = mod.default || mod;
+        return A.init.then(()=>{
+          AladinLib = A;
+          aladinReady = true;
+          settled = true; clearTimeout(timeout);
+          if(aladinWantInit) createAladinInstance();
+        });
+      })
+      .catch(err=>{
+        console.warn('Aladin Lite 加载失败，使用静态截图兜底', err);
+        showSkyFallback();
+      });
+  });
 }
 /* 常见演示天体的真实 J2000 坐标（赤经/赤纬，单位：度），供 Sesame 联机解析不可用时直接定位 */
 const SKY_CATALOG = {
@@ -1259,6 +1294,33 @@ function onArchiveFeaturesReady(){
   archiveFeaturesReady = true;
   window.archiveFeaturesReady = true;
   buildMorphGrid();
+  updateArchivePrecision();
+}
+/* 留一法评估：以天体类型作为相关性判定（同类=相关），56 件档案逐一作为查询 */
+function updateArchivePrecision(){
+  const el = document.getElementById('morphMetric');
+  const P = 8, N = ARCHIVE_ITEMS.length;
+  let hitSum = 0, baseSum = 0, n = 0;
+  ARCHIVE_ITEMS.forEach((it,i)=>{
+    if(!archiveFeatures[i]) return;
+    n++;
+    const scored = ARCHIVE_ITEMS.map((o,j)=>{
+      if(j===i || !archiveFeatures[j]) return null;
+      return {j, score:histIntersection(archiveFeatures[i], archiveFeatures[j])};
+    }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,P);
+    const rel = scored.filter(s=>ARCHIVE_ITEMS[s.j].type===it.type).length;
+    hitSum += rel/P;
+    const sameType = ARCHIVE_ITEMS.filter(o=>o.type===it.type).length;
+    baseSum += (sameType-1)/(N-1);
+  });
+  if(!n) return;
+  window.archivePrecisionAt8 = +(hitSum/n).toFixed(4);
+  window.archivePrecisionBaseline = +(baseSum/n).toFixed(4);
+  if(el){
+    el.innerHTML = `📊 留一法评估（以天体类型为相关判定，${n} 件档案逐一查询）：` +
+      `Precision@8 = <b>${(window.archivePrecisionAt8*100).toFixed(1)}%</b>` +
+      ` · 随机基线 ${(window.archivePrecisionBaseline*100).toFixed(1)}%`;
+  }
 }
 function buildMorphGrid(){
   const wrap = document.getElementById('morphGrid');
@@ -1501,6 +1563,29 @@ window.closeLightbox = closeLightbox;
   let canvas, ctx, wrap, W = 0, H = 0, dragging = false;
 
   function d2(a, b){ const dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
+  function exactTop(q){
+    return points.map(p => ({ p, d: d2(p, q) })).sort((a, b) => a.d - b.d).slice(0, K);
+  }
+  function annTop(q){
+    const [qx, qy] = cellKey(q);
+    const seen = new Set();
+    let cand = [];
+    for(let ring = 0; ring < GRID && cand.length < K; ring++){
+      for(let gx = qx - ring; gx <= qx + ring; gx++){
+        for(let gy = qy - ring; gy <= qy + ring; gy++){
+          if(Math.max(Math.abs(gx - qx), Math.abs(gy - qy)) !== ring) continue;
+          if(gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) continue;
+          const key = gx + ',' + gy;
+          if(seen.has(key)) continue;
+          seen.add(key);
+          const list = cells.get(key);
+          if(!list) continue;
+          list.forEach(p => cand.push({ p, d: d2(p, q) }));
+        }
+      }
+    }
+    return cand.sort((a, b) => a.d - b.d).slice(0, K);
+  }
   function cellKey(p){
     const gx = Math.min(GRID - 1, Math.floor(p.x * GRID));
     const gy = Math.min(GRID - 1, Math.floor(p.y * GRID));
@@ -1536,6 +1621,19 @@ window.closeLightbox = closeLightbox;
     hits = cand.slice(0, K);
     lastTime = performance.now() - t0;
   }
+
+  /* ANN 平均召回率：固定种子 200 个查询点，比较分区索引 Top-K 与精确 KNN Top-K 的重合比例 */
+  function computeAnnRecall(samples){
+    const rand = mulberry32(0xA11CE2026);
+    let hit = 0;
+    for(let s = 0; s < samples; s++){
+      const q = { x: rand(), y: rand() };
+      const truth = new Set(exactTop(q).map(h => h.p));
+      annTop(q).forEach(h => { if(truth.has(h.p)) hit++; });
+    }
+    return hit / (samples * K);
+  }
+  const ANN_RECALL = computeAnnRecall(200);
 
   function star(x, y, R, r){
     ctx.beginPath();
@@ -1630,6 +1728,7 @@ window.closeLightbox = closeLightbox;
     if(el('vqOps')) el('vqOps').textContent = scanned;
     if(el('vqHits')) el('vqHits').textContent = hits.length;
     if(el('vqTime')) el('vqTime').textContent = lastTime < 0.01 ? '<0.01' : lastTime.toFixed(2);
+    if(el('vqRecall')) el('vqRecall').textContent = (ANN_RECALL*100).toFixed(1) + '%';
   }
 
   function queryFromEvent(e){
