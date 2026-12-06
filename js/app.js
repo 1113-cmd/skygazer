@@ -1456,6 +1456,227 @@ function closeLightbox(e){
 window.openLightbox = openLightbox;
 window.closeLightbox = closeLightbox;
 
+/* ---------- 向量索引交互演示（s2 右栏） ---------- */
+(function(){
+  const N = 220, K = 6, GRID = 5;
+  const COLORS = ['#6EA8FF','#B49CFF','#F0B54A','#4FD1B0','#E58FB0'];
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rnd = mulberry32(0x5EED2026);
+  const points = [];
+  for(let c = 0; c < 5; c++){
+    const ang = c * (Math.PI * 2 / 5) + 0.32;
+    const cx = 0.5 + 0.27 * Math.cos(ang), cy = 0.5 + 0.27 * Math.sin(ang);
+    for(let i = 0; i < N / 5; i++){
+      const u = Math.max(1e-6, rnd()), v = rnd();
+      const mag = Math.sqrt(-2 * Math.log(u));
+      const g1 = mag * Math.cos(2 * Math.PI * v);
+      const g2 = mag * Math.sin(2 * Math.PI * v);
+      points.push({
+        x: Math.min(0.985, Math.max(0.015, cx + g1 * 0.072)),
+        y: Math.min(0.985, Math.max(0.015, cy + g2 * 0.072)),
+        c
+      });
+    }
+  }
+  const cells = new Map();
+  points.forEach(p => {
+    const gx = Math.min(GRID - 1, Math.floor(p.x * GRID));
+    const gy = Math.min(GRID - 1, Math.floor(p.y * GRID));
+    const key = gx + ',' + gy;
+    if(!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(p);
+  });
+
+  let mode = 'exact';
+  let query = { x: 0.5 + 0.27 * Math.cos(0.32 + 2 * Math.PI / 5) + 0.02,
+                y: 0.5 + 0.27 * Math.sin(0.32 + 2 * Math.PI / 5) + 0.01 };
+  let hits = [], scanned = 0, probed = new Set(), lastTime = 0;
+  let canvas, ctx, wrap, W = 0, H = 0, dragging = false;
+
+  function d2(a, b){ const dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
+  function cellKey(p){
+    const gx = Math.min(GRID - 1, Math.floor(p.x * GRID));
+    const gy = Math.min(GRID - 1, Math.floor(p.y * GRID));
+    return [gx, gy];
+  }
+
+  function runSearch(){
+    const t0 = performance.now();
+    scanned = 0; probed = new Set();
+    let cand = [];
+    if(mode === 'exact'){
+      cand = points.map(p => ({ p, d: d2(p, query) }));
+      scanned = points.length;
+    }else{
+      const [qx, qy] = cellKey(query);
+      for(let ring = 0; ring < GRID && cand.length < K; ring++){
+        for(let gx = qx - ring; gx <= qx + ring; gx++){
+          for(let gy = qy - ring; gy <= qy + ring; gy++){
+            if(Math.max(Math.abs(gx - qx), Math.abs(gy - qy)) !== ring) continue;
+            if(gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) continue;
+            const key = gx + ',' + gy;
+            if(probed.has(key)) continue;
+            probed.add(key);
+            const list = cells.get(key);
+            if(!list) continue;
+            scanned += list.length;
+            list.forEach(p => cand.push({ p, d: d2(p, query) }));
+          }
+        }
+      }
+    }
+    cand.sort((a, b) => a.d - b.d);
+    hits = cand.slice(0, K);
+    lastTime = performance.now() - t0;
+  }
+
+  function star(x, y, R, r){
+    ctx.beginPath();
+    for(let i = 0; i < 10; i++){
+      const rad = i % 2 === 0 ? R : r;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function draw(){
+    if(!canvas || !ctx || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    if(rect.width < 10 || rect.height < 10) return;
+    const dpr = window.devicePixelRatio || 1;
+    if(canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)){
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = rect.width; H = rect.height;
+    const pad = 16, iw = W - pad * 2, ih = H - pad * 2;
+    const X = x => pad + x * iw, Y = y => pad + y * ih;
+
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.055)';
+    ctx.lineWidth = 1;
+    for(let i = 1; i < GRID; i++){
+      ctx.beginPath(); ctx.moveTo(X(i / GRID), pad); ctx.lineTo(X(i / GRID), H - pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, Y(i / GRID)); ctx.lineTo(W - pad, Y(i / GRID)); ctx.stroke();
+    }
+
+    if(mode === 'ann'){
+      probed.forEach(key => {
+        const [gx, gy] = key.split(',').map(Number);
+        ctx.fillStyle = 'rgba(240,181,74,.07)';
+        ctx.fillRect(X(gx / GRID), Y(gy / GRID), iw / GRID, ih / GRID);
+        ctx.strokeStyle = 'rgba(240,181,74,.32)';
+        ctx.strokeRect(X(gx / GRID) + .5, Y(gy / GRID) + .5, iw / GRID - 1, ih / GRID - 1);
+      });
+    }
+
+    const hitPts = new Set(hits.map(h => h.p));
+    points.forEach(p => {
+      const isHit = hitPts.has(p);
+      let alpha = 0.82;
+      if(mode === 'ann' && !isHit){
+        const key = cellKey(p).join(',');
+        alpha = probed.has(key) ? 0.55 : 0.14;
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = COLORS[p.c];
+      ctx.beginPath();
+      ctx.arc(X(p.x), Y(p.y), isHit ? 2.8 : 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    hits.forEach(h => {
+      ctx.strokeStyle = 'rgba(240,181,74,.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(query.x), Y(query.y)); ctx.lineTo(X(h.p.x), Y(h.p.y)); ctx.stroke();
+    });
+    hits.forEach(h => {
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(X(h.p.x), Y(h.p.y), 5, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    const qx = X(query.x), qy = Y(query.y);
+    ctx.fillStyle = 'rgba(240,181,74,.16)';
+    ctx.beginPath(); ctx.arc(qx, qy, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,181,74,.6)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(qx, qy, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#F0B54A';
+    ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    ctx.lineWidth = 1;
+    star(qx, qy, 8.5, 3.8);
+    ctx.fill(); ctx.stroke();
+
+    updateStats();
+  }
+
+  function updateStats(){
+    const el = id => document.getElementById(id);
+    if(el('vqScanned')) el('vqScanned').textContent = scanned;
+    if(el('vqTotal')) el('vqTotal').textContent = points.length;
+    if(el('vqOps')) el('vqOps').textContent = scanned;
+    if(el('vqHits')) el('vqHits').textContent = hits.length;
+    if(el('vqTime')) el('vqTime').textContent = lastTime < 0.01 ? '<0.01' : lastTime.toFixed(2);
+  }
+
+  function queryFromEvent(e){
+    const r = canvas.getBoundingClientRect();
+    const pad = 16;
+    const nx = (e.clientX - r.left - pad) / Math.max(1, r.width - pad * 2);
+    const ny = (e.clientY - r.top - pad) / Math.max(1, r.height - pad * 2);
+    query.x = Math.min(1, Math.max(0, nx));
+    query.y = Math.min(1, Math.max(0, ny));
+    runSearch();
+    draw();
+  }
+
+  window.initVectorQueryDemo = function(){
+    canvas = document.getElementById('vqCanvas');
+    if(!canvas || canvas.dataset.ready) return;
+    canvas.dataset.ready = '1';
+    wrap = canvas.parentElement;
+    ctx = canvas.getContext('2d');
+
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      queryFromEvent(e);
+    });
+    canvas.addEventListener('pointermove', e => { if(dragging) queryFromEvent(e); });
+    ['pointerup','pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { dragging = false; }));
+
+    document.querySelectorAll('.vq-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.vq-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        runSearch();
+        draw();
+      });
+    });
+
+    if(window.ResizeObserver){
+      new ResizeObserver(() => draw()).observe(wrap);
+    }else{
+      window.addEventListener('resize', draw);
+    }
+    runSearch();
+    draw();
+  };
+})();
+
 /* ---------- init ---------- */
 document.addEventListener('DOMContentLoaded', ()=>{
   initSpectrumChart();
@@ -1466,5 +1687,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   initMorphGrid();
   initAladin();
   initCluster3D();
+  initVectorQueryDemo();
   activateSlide(0);
 });

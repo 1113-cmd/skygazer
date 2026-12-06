@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>巡天星眸 · 基于向量检索的海量天文多媒体交互探索系统</title>
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
 </head>
 <body>
@@ -143,18 +143,28 @@
             <div class="flip-face flip-back"><p>AI 特征提取 + 近似最近邻（ANN）相似度计算，把关键词检索升级为基于内容的智能相似性检索。</p></div>
           </div>
         </div>
-        <div class="flip-card">
-          <div class="flip-inner">
-            <div class="flip-face flip-front"><span class="tag">03 无限扩容</span><h4>存算分离</h4></div>
-            <div class="flip-face flip-back"><p>存储与计算解耦：原图、光谱、特征向量分别落盘至对象存储与数据节点，可随数据量线性扩容，轻松承载 PB 级巡天数据。</p></div>
-          </div>
+      </div>
+
+      <div class="chart-card vq-card">
+        <div class="chead">
+          <h4>🧭 可交互：向量索引如何加速检索</h4>
+          <span class="meta">IVF 分区 · 最近邻 K=6</span>
         </div>
-        <div class="flip-card">
-          <div class="flip-inner">
-            <div class="flip-face flip-front"><span class="tag">04 向量索引</span><h4>Query Node</h4></div>
-            <div class="flip-face flip-back"><p>AI 模型提取高维特征向量，建立 ANN 向量索引，按余弦 / 欧式距离计算相似度，实现毫秒级内容级检索召回。</p></div>
+        <div class="vq-controls">
+          <div class="vq-mode" role="group" aria-label="检索模式">
+            <button type="button" class="vq-mode-btn active" data-mode="exact">精确扫描 KNN</button>
+            <button type="button" class="vq-mode-btn" data-mode="ann">分区索引 ANN</button>
           </div>
+          <span class="vq-hint">拖动 / 点击图中 ⭐ 查询点，寻找最相似的 6 个向量</span>
         </div>
+        <div class="vq-canvas-wrap"><canvas id="vqCanvas" aria-label="向量检索交互演示：二维特征空间中按距离检索最近邻"></canvas></div>
+        <div class="vq-stats">
+          <span>扫描向量 <b id="vqScanned">0</b> / <b id="vqTotal">0</b></span>
+          <span>距离计算 <b id="vqOps">0</b> 次</span>
+          <span>本机耗时 <b id="vqTime">0</b> ms</span>
+          <span>命中 <b id="vqHits">0</b> 个</span>
+        </div>
+        <div class="ref-row"><span>点阵为模拟特征空间（固定随机种子生成，非真实天体坐标）；扫描次数、距离排序与耗时均为本机真实计算，用于演示「分区索引只扫局部、减少距离计算」的原理。</span></div>
       </div>
     </div>
   </div>
@@ -445,6 +455,6 @@
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/OrbitControls.js"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
