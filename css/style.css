@@ -581,35 +581,36 @@ footer.end .back-top{display:inline-block;margin-top:10px;cursor:pointer;color:v
 
 /* ---------- 投影适配：按屏幕高度收紧版式 ---------- */
 @media (max-height:1150px){
-  .slide{padding:96px 6vw 36px}
-  .slide-foot{padding:8px 4px 0;font-size:11px}
-  .eyebrow{margin-bottom:12px;padding:5px 12px}
-  h2.section-title{font-size:clamp(24px,2.8vw,34px)}
-  p.section-sub{font-size:14px;line-height:1.6;margin-bottom:20px}
-  .stat-row{grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-  .stat-card{padding:14px 16px}
-  .stat-card .num{font-size:clamp(24px,2.2vw,32px)}
-  .stat-card .label{font-size:11.5px}
-  .pain-card{padding:12px 13px}
-  .pain-card h4{font-size:13.5px}
-  .pain-card p{font-size:11.5px}
-  .chart-card{padding:11px 14px;margin-top:10px}
+  .slide{padding:84px 6vw 28px}
+  .slide-foot{padding:8px 4px 0;font-size:12px}
+  .eyebrow{margin-bottom:13px;padding:6px 13px;font-size:12.5px}
+  h2.section-title{font-size:clamp(26px,3vw,36px)}
+  p.section-sub{font-size:15.5px;line-height:1.62;margin-bottom:22px}
+  .stat-row{grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  .stat-card{padding:16px 18px}
+  .stat-card .num{font-size:clamp(26px,2.4vw,36px)}
+  .stat-card .label{font-size:12.5px}
+  .pain-card{padding:14px 15px}
+  .pain-card h4{font-size:14.5px}
+  .pain-card p{font-size:12.2px}
+  .chart-card{padding:14px 16px;margin-top:12px}
   .chart-wrap{height:clamp(140px,15vh,190px)}
-  .z-slider-row{padding:6px 11px;margin-bottom:7px}
-  .arch-wrap{padding:11px 14px;margin-top:8px}
-  .arch-step{padding:6px 4px}
-  .arch-step .num-badge{width:28px;height:28px}
-  .arch-step:not(:last-child)::before{top:34px;bottom:-6px}
-  .arch-note{margin-top:7px}
-  .tech-badges{gap:9px;margin-top:8px}
+  .z-slider-row{padding:8px 12px;margin-bottom:9px}
+  .z-slider-row label{font-size:12.5px}
+  .arch-wrap{padding:14px 16px;margin-top:9px}
+  .arch-step{padding:7px 4px}
+  .arch-step .num-badge{width:30px;height:30px}
+  .arch-step:not(:last-child)::before{top:36px;bottom:-8px}
+  .arch-note{margin-top:8px;font-size:11.5px}
+  .tech-badges{gap:10px;margin-top:8px}
   .flip-card{height:88px}
-  .flip-face{padding:9px 10px}
-  .vq-card{margin-top:8px}
-  .vq-controls{margin:2px 0 6px}
-  .vq-canvas-wrap{height:clamp(140px,17vh,200px)}
-  .vq-stats{margin-top:7px;gap:12px;font-size:11px}
-  .ref-row span{font-size:10.5px}
-  .ref-thumb{width:44px;height:32px}
+  .flip-face{padding:10px 11px}
+  .vq-card{margin-top:9px}
+  .vq-controls{margin:3px 0 7px}
+  .vq-canvas-wrap{height:clamp(130px,15.5vh,185px)}
+  .vq-stats{margin-top:6px;gap:14px;font-size:11.5px}
+  .ref-row span{font-size:11.2px;line-height:1.55}
+  .ref-thumb{width:48px;height:35px}
 }
 @media (max-height:820px){
   .slide{padding:70px 5vw 10px}
