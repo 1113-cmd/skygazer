@@ -196,9 +196,13 @@ p.section-sub{color:var(--text-dim);font-size:16px;margin:0 0 36px;max-width:640
 .z-slider-row input[type=range]{flex:1;min-width:120px;accent-color:var(--amber-500)}
 .z-speed{font-size:11.5px;color:var(--text-mute);white-space:nowrap}
 .ref-row{display:flex;align-items:center;gap:10px;margin-top:10px}
-.ref-thumb{position:relative;width:68px;height:48px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.55);cursor:pointer;flex-shrink:0;transition:border-color .25s,transform .25s}
+.ref-thumb{width:112px;height:74px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#0f1626;box-shadow:0 4px 14px rgba(0,0,0,.55);cursor:pointer;flex-shrink:0;display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
 .ref-thumb:hover{border-color:var(--amber-500);transform:translateY(-1px)}
-.ref-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;transform:scale(1.9);transform-origin:center 68%;display:block}
+.ref-thumb-bar{position:relative;z-index:2;height:13px;flex-shrink:0;background:#1b2538;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:3px;padding:0 5px}
+.ref-thumb-bar i{width:4px;height:4px;border-radius:50%;background:#e0675a}
+.ref-thumb-bar i:nth-child(2){background:#e0b34a}
+.ref-thumb-bar i:nth-child(3){background:#57a86a}
+.ref-thumb img{position:relative;z-index:1;flex:1 1 auto;width:100%;min-height:0;object-fit:contain;background:#0f1626;padding:2px;display:block}
 .ref-thumb::after{content:"⤢";position:absolute;right:2px;bottom:2px;font-size:8px;line-height:1;color:#fff;background:rgba(7,11,20,.72);padding:1px 3px;border-radius:3px}
 .ref-row span{font-size:11.5px;color:var(--text-mute)}
 
@@ -623,7 +627,7 @@ footer.end .back-top{display:inline-block;margin-top:10px;cursor:pointer;color:v
   .vq-canvas-wrap{height:clamp(130px,15.5vh,185px)}
   .vq-stats{margin-top:6px;gap:14px;font-size:11.5px}
   .ref-row span{font-size:11.2px;line-height:1.55}
-  .ref-thumb{width:56px;height:40px}
+  .ref-thumb{width:104px;height:66px}
 }
 @media (max-height:1150px) and (max-width:1560px){
   .slide{padding:70px 3vw 10px}
@@ -717,7 +721,7 @@ footer.end .back-top{display:inline-block;margin-top:10px;cursor:pointer;color:v
   .z-speed{font-size:10.5px}
   .ref-row{margin-top:5px;gap:7px}
   .ref-row span{font-size:10.6px;line-height:1.4}
-  .ref-thumb{width:42px;height:30px}
+  .ref-thumb{width:84px;height:54px}
   .arch-wrap{padding:7px 11px;margin-top:4px;border-radius:12px}
   .arch-step{padding:3px 2px;gap:10px}
   .arch-step .num-badge{width:26px;height:26px;font-size:11px;border-radius:7px}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>巡天星眸 · 基于向量检索的海量天文多媒体交互探索系统</title>
-<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=20">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
 </head>
 <body>
@@ -96,7 +96,7 @@
         </div>
         <div class="chart-wrap"><canvas id="spectrumChart"></canvas></div>
         <div class="ref-row">
-          <div class="ref-thumb" onclick="openLightbox('assets/ppt/sdss_spectrum.png','原始数据截图：SDSS Plate 1678 / Fiber 425，RA=229.52556 Dec=42.74585，z=0.04027（Starburst Galaxy）')"><img src="assets/ppt/sdss_spectrum.png" alt="SDSS 光谱原始截图"></div>
+          <div class="ref-thumb" title="查看 SDSS 原始截图" onclick="openLightbox('assets/ppt/sdss_spectrum.png','原始数据截图：SDSS Plate 1678 / Fiber 425，RA=229.52556 Dec=42.74585，z=0.04027（Starburst Galaxy）')"><span class="ref-thumb-bar"><i></i><i></i><i></i></span><img src="assets/ppt/sdss_spectrum.png" alt="SDSS 光谱原始截图"></div>
           <span>曲线是 SDSS DR18 光谱文件中的 <b>3857 个真实观测像素</b>（未做随机合成）。拖动滑块只做红移坐标变换 x = λ<sub>obs</sub>×(1+z)/(1+z<sub>obs</sub>)，使谱线按物理规律整体移动；流量保持观测值。点击缩略图查看原始截图。</span>
         </div>
       </div>
