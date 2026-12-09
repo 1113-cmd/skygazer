@@ -166,10 +166,11 @@ function initSpectrumChart(){
     type:'line',
     data:{
       datasets:[
-        {label:'流量 Flux', data:SPECTRUM_DATA, borderColor:'#1A2332', backgroundColor:'rgba(37,99,235,.06)',
-         fill:true, borderWidth:1.4, pointRadius:0, pointHitRadius:0, tension:.15, parsing:false},
+        {label:'流量 Flux', data:SPECTRUM_DATA, borderColor:'rgba(125,170,245,.85)', backgroundColor:'rgba(59,130,246,.10)',
+         fill:true, borderWidth:1.6, pointRadius:0, pointHitRadius:0, tension:.15, parsing:false},
         {label:'发射线峰值', data:markers, type:'scatter', showLine:false,
          pointRadius:4, pointHoverRadius:6,
+         backgroundColor:'#F59E0B', borderColor:'#F59E0B',
          pointBackgroundColor: markers.map(m=>m.color),
          pointBorderColor:'#fff', pointBorderWidth:1, parsing:false}
       ]
@@ -194,7 +195,8 @@ function initSpectrumChart(){
         /* 纵轴用对数刻度：Hα 峰值约为连续谱的 25 倍，线性刻度下弱发射线全部贴在底部；
            数据本身仍是 SDSS 真实观测流量，未做任何缩放 */
         y:{type:'logarithmic', min:45, max:2200,
-           title:{display:true,text:'流量 Flux (10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹ · 对数)',font:{size:10}},
+           /* 标题只放刻度名；完整单位 10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹ 放在图表下方说明里，避免小屏被裁 */
+           title:{display:true,text:'流量 Flux（对数）',font:{size:10}},
            ticks:{font:{size:10}, callback:v=>[50,100,200,500,1000,2000].includes(v)?v:null}}
       }
     }
