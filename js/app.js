@@ -240,17 +240,34 @@ const REGION_MAP = {
   'Hβ/OIII (中盘)':{left:26, top:22, width:48, height:48, cap:'Hβ/OIII · 核球周边区域，年轻星团与电离气体'},
   'Hα/NII/SII (核区)':{left:40, top:36, width:20, height:20, cap:'Hα / NII / SII · 星系核区，强电离气体示踪核活动'}
 };
+const LINK_GROUPS = [
+  {label:'OII (外盘)',       rest:[3727]},
+  {label:'Hβ/OIII (中盘)',    rest:[4861, 4959, 5007]},
+  {label:'Hα/NII/SII (核区)', rest:[6563, 6548, 6717]}
+];
+/* 在每条线的观测波长窗口内取实测最强像素，圆圈直接落在峰顶 */
+function linkGroupPoints(){
+  return LINK_GROUPS.map(g=>{
+    const win = 6*(1+currentZ);
+    let best = null;
+    for(const rest of g.rest){
+      const obs = rest*(1+currentZ);
+      for(const p of SPECTRUM_DATA){
+        if(Math.abs(p.x-obs) > win) continue;
+        if(!best || p.y > best.y) best = p;
+      }
+    }
+    if(!best){
+      const obs = g.rest[0]*(1+currentZ);
+      best = SPECTRUM_DATA.reduce((a,b)=>Math.abs(b.x-obs)<Math.abs(a.x-obs)?b:a);
+    }
+    return {x:best.x, y:best.y, label:g.label};
+  });
+}
 function initLinkChart(){
   const ctx = document.getElementById('linkSpectrum');
   if(!ctx || !window.Chart) return;
-  const groupPoints = [
-    {x:3727*(1+currentZ), label:'OII (外盘)'},
-    {x:4959*(1+currentZ), label:'Hβ/OIII (中盘)'},
-    {x:6563*(1+currentZ), label:'Hα/NII/SII (核区)'}
-  ].map(p=>{
-    const near = SPECTRUM_DATA.reduce((a,b)=>Math.abs(b.x-p.x)<Math.abs(a.x-p.x)?b:a);
-    return {x:p.x, y:near.y, label:p.label};
-  });
+  const groupPoints = linkGroupPoints();
   linkChart = new Chart(ctx, {
     type:'line',
     data:{datasets:[
