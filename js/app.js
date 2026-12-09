@@ -146,7 +146,7 @@ function peakMarkers(z, data){
   data = data || SPECTRUM_DATA;
   return LINES.map(l=>{
     const obs = l.rest*(1+z);
-    const win = 4*(1+z);
+    const win = 6*(1+z);
     let peak = null;
     for(const p of data){
       if(Math.abs(p.x-obs)>win) continue;
@@ -169,7 +169,7 @@ function initSpectrumChart(){
         {label:'流量 Flux', data:SPECTRUM_DATA, borderColor:'#1A2332', backgroundColor:'rgba(37,99,235,.06)',
          fill:true, borderWidth:1.4, pointRadius:0, pointHitRadius:0, tension:.15, parsing:false},
         {label:'发射线峰值', data:markers, type:'scatter', showLine:false,
-         pointRadius:5, pointHoverRadius:7,
+         pointRadius:4, pointHoverRadius:6,
          pointBackgroundColor: markers.map(m=>m.color),
          pointBorderColor:'#fff', pointBorderWidth:1, parsing:false}
       ]
@@ -191,7 +191,11 @@ function initSpectrumChart(){
       },
       scales:{
         x:{type:'linear', title:{display:true,text:'观测波长 Wavelength (Å)',font:{size:11}}, ticks:{font:{size:10}, maxTicksLimit:8}},
-        y:{title:{display:true,text:'流量 Flux (10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹)',font:{size:10}}, ticks:{font:{size:10}}}
+        /* 纵轴用对数刻度：Hα 峰值约为连续谱的 25 倍，线性刻度下弱发射线全部贴在底部；
+           数据本身仍是 SDSS 真实观测流量，未做任何缩放 */
+        y:{type:'logarithmic', min:45, max:2200,
+           title:{display:true,text:'流量 Flux (10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹ · 对数)',font:{size:10}},
+           ticks:{font:{size:10}, callback:v=>[50,100,200,500,1000,2000].includes(v)?v:null}}
       }
     }
   });
