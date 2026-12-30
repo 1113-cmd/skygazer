@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<style>@keyframes xmBlink{0%,48%,50%,98%,100%{transform:scaleY(1)}49%,99%{transform:scaleY(.12)}}#xm-eyes{transform-box:fill-box;transform-origin:center;animation:xmBlink 10s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#xm-eyes{animation:none}}</style><defs>
+<radialGradient id="w" cx=".36" cy=".22" r=".8"><stop stop-color="white"/><stop offset=".57" stop-color="#edfaff"/><stop offset="1" stop-color="#99afff"/></radialGradient>
+<linearGradient id="v" x2=".2" y2="1"><stop stop-color="#394c98"/><stop offset=".65" stop-color="#081338"/><stop offset="1" stop-color="#162c61"/></linearGradient>
+<linearGradient id="g"><stop stop-color="#ff9a35"/><stop offset=".52" stop-color="#fff29e"/><stop offset="1" stop-color="#ffb031"/></linearGradient>
+</defs>
+<path fill="url(#g)" d="M100 3Q102 16 114 18Q102 20 100 33Q97 20 86 18Q97 16 100 3M14 20Q15 28 23 29Q15 31 14 39Q12 31 5 29Q12 28 14 20"/>
+<g stroke="#637bdf" stroke-width="2" fill="url(#w)">
+<path d="M72 96Q92 94 100 75L114 81Q109 107 79 112Z"/>
+<path d="M20 108Q18 86 48 78L74 80Q94 89 86 108Q66 130 28 116Z"/>
+<path d="M98 84Q87 70 93 66Q97 63 101 68L105 57C110 44 127 53 123 65Q120 80 111 87Z"/>
+</g>
+<path d="M97 83L112 89" stroke="#5269dc" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(-8 55 57)">
+<rect x="4" y="46" width="102" height="28" rx="11" fill="#647bfa" stroke="#b7eaff" stroke-width="2"/>
+<rect x="11" y="16" width="88" height="78" rx="37" fill="url(#w)" stroke="#deefff" stroke-width="2"/>
+<rect x="18" y="33" width="74" height="52" rx="25" fill="url(#v)" stroke="#7995e6" stroke-width="2"/>
+<path d="M27 50Q32 40 47 40" stroke="#879ffc" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path id="xm-eyes" d="M38 54V64M72 54V64" stroke="#70faff" stroke-width="9" stroke-linecap="round"/>
+<path d="M49 68Q55 75 61 68" stroke="#9cffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</g>
+<path fill="#5269d2" d="M47 96H69V108H47Z"/>
+<circle cx="58" cy="102" r="3" fill="#70ffff"/>
+<path fill="url(#g)" d="M22 86C-53 131 107 115 120 81C121 115 -48 150 22 86"/>
+</svg>
+

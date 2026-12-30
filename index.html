@@ -4,22 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>巡天星眸 · 基于向量检索的海量天文多媒体交互探索系统</title>
-<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=37">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
 </head>
 <body>
 
 <div id="progress-bar"></div>
 
-<nav id="topnav">
-  <div class="brand"><span class="dot"></span>巡天星眸 <span class="brand-sub" style="font-weight:400;color:var(--gray-400);font-size:12px;margin-left:4px">Sky-Gazer Eyes</span></div>
+<nav id="topnav" class="cover-mode">
+  <div class="brand">
+    <span class="brand-main"><span class="dot"></span>巡天星眸 <span class="brand-sub" style="font-weight:400;color:var(--gray-400);font-size:15px;margin-left:6px">Sky-Gazer Eyes</span></span>
+    <span class="brand-cover">
+      <svg class="brand-logo" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <ellipse cx="18" cy="18" rx="15" ry="6.2" transform="rotate(-28 18 18)"/>
+        <ellipse cx="18" cy="18" rx="15" ry="6.2" transform="rotate(28 18 18)" opacity=".5"/>
+        <circle cx="18" cy="18" r="2.3" fill="currentColor" stroke="none"/>
+        <circle cx="31.2" cy="10.6" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="brand-en">SKY-GAZER EYES</span>
+    </span>
+  </div>
   <ul>
-    <li><a href="#s1" data-idx="0">封面</a></li>
-    <li><a href="#s2" data-idx="1">数据洪流</a></li>
-    <li><a href="#s3" data-idx="2">科学产出</a></li>
-    <li><a href="#s4" data-idx="3">智能升华</a></li>
+    <li><a href="#s1" data-idx="0">首页</a></li>
+    <li><a href="#s2" data-idx="1">01 数据洪流</a></li>
+    <li><a href="#s3" data-idx="2">02 科学产出</a></li>
+    <li><a href="#s4" data-idx="3">03 智能升华</a></li>
   </ul>
-  <div class="counter" id="topcounter">01 / 04</div>
+  <div class="nav-right">
+    <div class="counter" id="topcounter">01 / 04</div>
+    <button type="button" id="fsBtn" class="nav-aux-btn" title="全屏/退出全屏">⛶ 全屏</button>
+  </div>
 </nav>
 
 <div id="dotnav">
@@ -36,30 +50,42 @@
 
 <!-- ============ SLIDE 1 封面 ============ -->
 <section class="slide active" id="s1">
-  <div class="hero-grid">
-    <div class="hero-text">
-      <span class="eyebrow">多媒体技术与应用 · 课程设计汇报</span>
+  <div class="cover-bg" aria-hidden="true">
+    <img src="assets/ppt/deepfield.jpeg" alt="">
+    <canvas id="starCanvas"></canvas>
+  </div>
+  <div class="cover-inner">
+    <div class="cover-hero">
+      <p class="hero-eyebrow"><span class="hero-line"></span><span class="hero-en">EXPLORE THE UNIVERSE</span><span class="hero-line"></span></p>
       <h1 class="hero-title">巡天星眸</h1>
       <p class="hero-sub">基于向量检索的海量天文多媒体交互探索系统</p>
-      <p class="hero-tag">从「传统关键词检索」跨越到「智能内容相似性检索」，让天文学家找天体不再像大海捞针。</p>
-      <div class="hero-ctas">
-        <button class="btn btn-primary" onclick="goTo(1)">开始探索 ↓</button>
-        <button class="btn btn-ghost" onclick="goTo(3)">查看总结</button>
-      </div>
-      <div class="hero-facts" id="heroFacts">
-        <div class="hero-fact-chip">🔭 Rubin/LSST 每晚 <b>约 20TB</b> 原始数据</div>
-        <div class="hero-fact-chip">🗄️ 巡天原始影像累计 <b>60PB</b></div>
-        <div class="hero-fact-chip">⭐ LAMOST <b>3082 万+</b> 条光谱</div>
-      </div>
-      <div class="scrolldown" onclick="goTo(1)"><div class="chev">⌄</div> 点击此处 / 顶部导航 / 右侧圆点，跳转任意章节</div>
+      <p class="hero-tag">从一张图像出发，探索浩瀚星海</p>
+      <button type="button" class="start-card" onclick="goTo(1)">
+        <span class="start-body">开始探索</span>
+        <svg class="start-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </button>
     </div>
-    <div class="hero-visual">
-      <img src="assets/ppt/deepfield.jpeg" alt="哈勃/韦布深空场：数千个真实星系">
-      <canvas id="starCanvas"></canvas>
-      <div class="cap">真实深空图像 · 一帧画面里有数千个遥远星系，正是「巡天星眸」要检索的多媒体数据本体</div>
-    </div>
+    <nav class="cover-chapters" aria-label="章节导航">
+      <button type="button" class="chapter-card" onclick="goTo(1)">
+        <span class="ch-top"><span class="ch-num">01</span><span class="ch-en">/ CHAPTER</span></span>
+        <strong>数据洪流</strong>
+        <em>巡天数据规模与向量检索架构</em>
+        <svg class="ch-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </button>
+      <button type="button" class="chapter-card" onclick="goTo(2)">
+        <span class="ch-top"><span class="ch-num">02</span><span class="ch-en">/ CHAPTER</span></span>
+        <strong>科学产出</strong>
+        <em>以图搜图、多模态联动与三维可视化</em>
+        <svg class="ch-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </button>
+      <button type="button" class="chapter-card" onclick="goTo(3)">
+        <span class="ch-top"><span class="ch-num">03</span><span class="ch-en">/ CHAPTER</span></span>
+        <strong>智能升华</strong>
+        <em>从「寻美」到「智能」的探索与总结</em>
+        <svg class="ch-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </button>
+    </nav>
   </div>
-  <div class="slide-foot"><span>巡天星眸 · 多媒体技术与应用</span><span class="page-num">01 / 04</span></div>
 </section>
 
 <!-- ============ SLIDE 2 数据洪流与技术破局 ============ -->
@@ -69,17 +95,16 @@
     <div class="reveal">
       <span class="eyebrow">数据痛点 · Data Pain</span>
       <h2 class="section-title">数据洪流与技术破局</h2>
-      <p class="section-sub">现代巡天已进入 PB 级时代：Rubin/LSST 每晚产生约 20TB 原始数据，十年巡天累计约 60PB 原始影像（经处理的数据产品约 500PB），预计编目约 370 亿个天体；LAMOST 郭守敬望远镜 DR13 已发布 3082 万条光谱，连续 12 年保持世界最大天体光谱库。</p>
+      <p class="section-sub">现代巡天每晚产生的数据量已达 TB 量级：Rubin/LSST 预计编目约 370 亿个天体，LAMOST 郭守敬望远镜 DR13 已发布 3082 万条光谱。本演示并不存储完整巡天数据，而是从 ESO / NASA / SDSS 等公开来源精选 56 件真实天体档案（图像与光谱）作为演示数据集。</p>
 
       <div class="stat-row">
-        <div class="stat-card" data-count="60" data-suffix="PB"><div class="num"><span class="cnum">0</span>PB</div><div class="label">LSST 巡天原始影像总量</div></div>
+        <div class="stat-card" data-count="56" data-suffix="件"><div class="num"><span class="cnum">0</span>件</div><div class="label">本演示真实天体档案</div></div>
         <div class="stat-card amber" data-count="370" data-suffix="亿"><div class="num"><span class="cnum">0</span>亿</div><div class="label">LSST 预计编目天体数</div></div>
-        <div class="stat-card violet" data-count="20" data-suffix="TB"><div class="num"><span class="cnum">0</span>TB</div><div class="label">Rubin 单晚原始数据</div></div>
+        <div class="stat-card violet" data-count="3857" data-suffix="个"><div class="num"><span class="cnum">0</span>个</div><div class="label">SDSS 光谱真实观测像素</div></div>
         <div class="stat-card" data-count="3082" data-suffix="万"><div class="num"><span class="cnum">0</span>万</div><div class="label">LAMOST DR13 光谱总数</div></div>
       </div>
 
       <div class="pain-grid">
-        <div class="pain-card"><div class="ic">📦</div><h4>存不下</h4><p>PB 级图像与光谱数据持续涌入，存储压力巨大</p></div>
         <div class="pain-card"><div class="ic">🐢</div><h4>查得慢</h4><p>传统关键词检索找一批相似天体要花几个小时</p></div>
         <div class="pain-card"><div class="ic">🧩</div><h4>找不到</h4><p>跨波段、跨模态天体匹配困难，光学与射电难对应</p></div>
       </div>
@@ -120,14 +145,14 @@
           </div>
           <div class="arch-step" data-detail="原图、光谱与高维特征向量分别落盘到对象存储与向量数据节点，存储与计算解耦，可随数据量线性扩容。">
             <div class="num-badge">03</div>
-            <div class="body"><h4>无限扩容 <span class="tagline">Data Node + Object Storage</span></h4><p>多媒体数据库 + 对象存储承载 PB 级原图与特征向量</p></div>
+            <div class="body"><h4>无限扩容 <span class="tagline">Data Node + Object Storage</span></h4><p>多媒体数据库 + 对象存储承载原图与特征向量</p></div>
           </div>
           <div class="arch-step" data-detail="AI 模型把天文图像/光谱提取为高维特征向量，建立 ANN 向量索引，通过向量距离（余弦/欧式）计算相似度，实现毫秒级召回。">
             <div class="num-badge">04</div>
             <div class="body"><h4>向量索引 <span class="tagline">Query Node</span></h4><p>AI 特征提取 + 相似度计算，内容级智能检索</p></div>
           </div>
         </div>
-        <div class="arch-note">💡 点击任意层级查看详情 &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openLightbox('assets/ppt/milvus_arch.png','参考架构：The Milvus Architecture（Milvus 官方文档，Proxy / Coordinator / Streaming-Query-Data Nodes / WAL / Object Storage）')">查看 Milvus 原始架构图 →</a><span style="color:var(--amber-500);font-weight:600;margin-left:6px">参考架构，本演示未部署</span></div>
+        <div class="arch-note">💡 点击任意层级查看详情 &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openLightbox('assets/ppt/milvus_arch.png','参考架构：The Milvus Architecture（Milvus 官方文档，Proxy / Coordinator / Streaming-Query-Data Nodes / WAL / Object Storage）')">查看 Milvus 原始架构图 →</a></div>
       </div>
 
       <div class="tech-badges">
@@ -456,10 +481,87 @@
   </div>
 </div>
 
+<!-- 小星眸 · AI 天文探索助手：悬浮角色 + 欢迎/章节引导气泡 -->
+<div id="xmRoot" class="xm-root">
+  <div class="xm-bubble xm-welcome" id="xmWelcome" role="dialog" aria-label="小星眸欢迎语">
+    <button type="button" class="xm-bubble-close" id="xmWelcomeClose" aria-label="关闭欢迎语">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="xm-welcome-title">你好呀，我是<em>小星眸</em>！</div>
+    <div class="xm-welcome-sub">一起探索浩瀚宇宙吧！</div>
+  </div>
+  <div class="xm-bubble xm-guide" id="xmGuide" role="dialog" aria-label="小星眸章节引导">
+    <button type="button" class="xm-bubble-close" id="xmGuideClose" aria-label="关闭引导">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="xm-guide-text" id="xmGuideText"></div>
+    <div class="xm-guide-hint">点击查看本章推荐问题 <span aria-hidden="true">→</span></div>
+  </div>
+  <button type="button" id="aiFab" class="xm-fab" aria-label="打开小星眸 AI 天文探索助手" aria-haspopup="dialog" title="小星眸 · AI 天文探索助手">
+    <span class="xm-halo" aria-hidden="true"></span>
+    <span class="xm-star xm-star-1" aria-hidden="true"></span>
+    <span class="xm-star xm-star-2" aria-hidden="true"></span>
+    <span class="xm-star xm-star-3" aria-hidden="true"></span>
+    <span class="xm-float" aria-hidden="true">
+      <span class="xm-tilt">
+        <img class="xm-img" src="assets/img/xingmou-blink.svg?v=1" alt="" draggable="false">
+      </span>
+    </span>
+  </button>
+</div>
+
+<!-- 小星眸 · AI 对话窗口 -->
+<div id="aiChatPanel" class="xm-chat" role="dialog" aria-label="小星眸 AI 天文探索助手" aria-hidden="true">
+  <div class="xm-chat-head">
+    <div class="xm-chat-id">
+      <span class="xm-chat-avatar"><img src="assets/img/xingmou-blink.svg?v=1" alt="小星眸"></span>
+      <div class="xm-chat-title">
+        <strong>小星眸</strong>
+        <span>AI 天文探索助手</span>
+      </div>
+    </div>
+    <div class="xm-chat-actions">
+      <button type="button" id="aiClearBtn" class="xm-icon-btn" title="清空对话" aria-label="清空对话">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+      <button type="button" id="aiMinBtn" class="xm-icon-btn" title="最小化" aria-label="最小化对话窗口">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button type="button" id="aiCloseBtn" class="xm-icon-btn" title="关闭" aria-label="关闭对话窗口">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="xm-confirm" id="aiConfirm" role="alertdialog" aria-label="确认清空对话">
+    <span>确定清空当前对话记录吗？</span>
+    <button type="button" class="xm-confirm-ok" id="aiConfirmOk">清空</button>
+    <button type="button" class="xm-confirm-cancel" id="aiConfirmCancel">取消</button>
+  </div>
+  <div class="xm-chat-context">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c4-9 14-11 18-12"/><path d="M14 3.5l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor" stroke="none"/></svg>
+    <span id="aiContextText">当前探索 · 首页</span>
+  </div>
+  <div class="xm-chat-body" id="aiMsgs">
+    <div class="xm-empty" id="aiEmpty">
+      <img class="xm-empty-avatar" src="assets/img/xingmou-blink.svg?v=1" alt="小星眸">
+      <div class="xm-empty-title">你好，我是小星眸！</div>
+      <p class="xm-empty-sub">我是你的 AI 天文探索助手，可以为你解答天文知识、介绍系统功能，陪你一起探索浩瀚宇宙。</p>
+      <div class="xm-empty-guide" id="aiEmptyGuide"></div>
+      <div class="xm-empty-rec" id="aiRecList"></div>
+    </div>
+  </div>
+  <div class="xm-chat-input">
+    <textarea id="aiInput" rows="1" placeholder="向小星眸提问，探索更多宇宙奥秘…" aria-label="向小星眸提问"></textarea>
+    <button type="button" id="aiSendBtn" class="xm-send-btn" title="发送（Enter）" aria-label="发送" disabled>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/OrbitControls.js"></script>
 <script src="js/spectrum-data.js?v=1"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>

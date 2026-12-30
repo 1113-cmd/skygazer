@@ -14,9 +14,11 @@ function activateSlide(idx){
   });
   document.getElementById('progress-bar').style.width = ((idx+1)/SECTIONS.length*100)+'%';
   updateNavActive(idx);
+  if(typeof window.onAiChapterChange === 'function') window.onAiChapterChange(idx);
   requestAnimationFrame(()=>{
     revealCheck();
     // 以下组件在被隐藏（display:none）时尺寸为 0，切换到对应页面时需重新计算尺寸
+    if(idx===0 && typeof window.__starResize==='function') window.__starResize();
     if(idx===1 && typeof mainChart!=='undefined' && mainChart) mainChart.resize();
     if(idx===2 && typeof switchSubpage==='function') switchSubpage(currentSub);
   });
@@ -27,9 +29,22 @@ window.goTo = goTo;
 function updateNavActive(idx){
   document.querySelectorAll('#topnav li a').forEach(a=>a.classList.toggle('active', +a.dataset.idx===idx));
   document.querySelectorAll('#dotnav button').forEach(b=>b.classList.toggle('active', +b.dataset.idx===idx));
+  document.getElementById('topnav').classList.toggle('cover-mode', idx===0);
   document.getElementById('topcounter').textContent = String(idx+1).padStart(2,'0')+' / 04';
   document.getElementById('prevBtn').disabled = idx===0;
   document.getElementById('nextBtn').disabled = idx===SECTIONS.length-1;
+}
+
+/* ---------- 全屏切换 ---------- */
+const fsBtn = document.getElementById('fsBtn');
+if(fsBtn){
+  fsBtn.addEventListener('click', ()=>{
+    if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+    else { document.documentElement.requestFullscreen().catch(()=>{}); }
+  });
+  document.addEventListener('fullscreenchange', ()=>{
+    fsBtn.textContent = document.fullscreenElement ? '⛶ 退出全屏' : '⛶ 全屏';
+  });
 }
 
 document.querySelectorAll('#topnav li a').forEach(a=>{
@@ -42,6 +57,8 @@ document.getElementById('prevBtn').addEventListener('click', ()=>goTo(currentIdx
 document.getElementById('nextBtn').addEventListener('click', ()=>goTo(currentIdx+1));
 
 window.addEventListener('keydown', e=>{
+  const t = e.target;
+  if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   if(['ArrowDown','PageDown'].includes(e.key)){ e.preventDefault(); goTo(currentIdx+1); }
   if(['ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); goTo(currentIdx-1); }
   if(currentIdx===2 && (e.key==='ArrowLeft' || e.key==='ArrowRight')){
@@ -82,33 +99,93 @@ const statObserver = new IntersectionObserver(entries=>{
 },{threshold:.4});
 document.querySelectorAll('.stat-card[data-count]').forEach(c=>statObserver.observe(c));
 
-/* ---------- 星空 canvas（hero） ---------- */
+/* ---------- 动态星空背景（封面）：闪烁 + 缓慢上浮 + 偶发流星 ---------- */
 (function starfield(){
   const canvas = document.getElementById('starCanvas');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
-  let w,h,stars=[];
+  const COLORS = ['255,255,255','255,255,255','255,255,255','180,210,255','255,226,170'];
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0,h=0,stars=[],shooting=null,nextShoot=performance.now()+1500;
   function resize(){
     const rect = canvas.parentElement.getBoundingClientRect();
-    w = canvas.width = rect.width; h = canvas.height = rect.height;
-    stars = Array.from({length:90},()=>({
-      x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.4+.3,
-      tw:Math.random()*Math.PI*2, speed:Math.random()*.02+.005
+    if(rect.width<2 || rect.height<2) return; // 封面隐藏时尺寸为 0，跳过
+    w = Math.round(rect.width); h = Math.round(rect.height);
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count = Math.min(320, Math.max(90, Math.round(w*h/9000)));
+    stars = Array.from({length:count},()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      r:Math.random()*1.3+.25,
+      tw:Math.random()*Math.PI*2, speed:Math.random()*.025+.006,
+      vy:Math.random()*.12+.02,
+      c:COLORS[Math.floor(Math.random()*COLORS.length)],
+      bright:.35+Math.random()*.65
     }));
   }
+  window.__starResize = resize;
+  function spawnShoot(){
+    const fromLeft = Math.random()<.5;
+    shooting = {
+      x: fromLeft ? Math.random()*w*.3 : w*.4+Math.random()*w*.6,
+      y: Math.random()*h*.45,
+      vx: (fromLeft?1:-1)*(4+Math.random()*3),
+      vy: 2+Math.random()*1.8,
+      life: 1
+    };
+  }
   function draw(t){
+    requestAnimationFrame(draw);
+    if(w<2 || h<2) return;
     ctx.clearRect(0,0,w,h);
     stars.forEach(s=>{
-      const a = .35+.65*Math.abs(Math.sin(s.tw + t*s.speed));
+      if(!reduce){
+        s.y -= s.vy;
+        if(s.y < -2){ s.y = h+2; s.x = Math.random()*w; }
+      }
+      const a = s.bright*(.35+.65*Math.abs(Math.sin(s.tw + t*s.speed)));
       ctx.beginPath();
-      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.fillStyle = `rgba(${s.c},${a})`;
       ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
       ctx.fill();
     });
-    requestAnimationFrame(draw);
+    if(!reduce){
+      if(!shooting && t > nextShoot){ spawnShoot(); nextShoot = t + 3500 + Math.random()*6000; }
+      if(shooting){
+        const sh = shooting;
+        sh.x += sh.vx; sh.y += sh.vy; sh.life -= .018;
+        if(sh.life<=0 || sh.y>h+40 || sh.x<-40 || sh.x>w+40) shooting = null;
+        else{
+          const tailX = sh.x - sh.vx*14, tailY = sh.y - sh.vy*14;
+          const g = ctx.createLinearGradient(sh.x,sh.y,tailX,tailY);
+          g.addColorStop(0,`rgba(255,255,255,${.9*sh.life})`);
+          g.addColorStop(1,'rgba(255,255,255,0)');
+          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(sh.x,sh.y); ctx.lineTo(tailX,tailY); ctx.stroke();
+        }
+      }
+    }
   }
   window.addEventListener('resize', resize);
   resize(); requestAnimationFrame(draw);
+})();
+
+/* ---------- 封面背景轻微鼠标视差（仅封面页，静止动效偏好下关闭） ---------- */
+(function coverParallax(){
+  const bg = document.querySelector('#s1 .cover-bg');
+  if(!bg || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  let raf = 0, tx = 0, ty = 0;
+  window.addEventListener('mousemove', e=>{
+    if(typeof currentIdx !== 'undefined' && currentIdx !== 0) return;
+    tx = (e.clientX / window.innerWidth - .5) * -12;
+    ty = (e.clientY / window.innerHeight - .5) * -8;
+    if(!raf) raf = requestAnimationFrame(()=>{
+      raf = 0;
+      bg.style.setProperty('--px', tx.toFixed(1) + 'px');
+      bg.style.setProperty('--py', ty.toFixed(1) + 'px');
+    });
+  });
 })();
 
 /* ---------- 真实 SDSS DR18 光谱（观测帧，来自 js/spectrum-data.js） ----------
@@ -783,7 +860,7 @@ function initAladin(){
       showSkyFallback();
       return;
     }
-    import('../assets/vendor/aladin/aladin.js')
+    import('../assets/vendor/aladin/aladin.js?v=4')
       .then(mod=>{
         const A = mod.default || mod;
         return A.init.then(()=>{
@@ -1799,6 +1876,571 @@ window.closeLightbox = closeLightbox;
   };
 })();
 
+/* ---------- 小星眸 · AI 天文探索助手（悬浮角色 / 章节感知 / 在线 AI 优先 + 离线兜底） ---------- */
+/* 纯前端静态站点，任何人打开都能直接提问，内嵌一个真实 DeepSeek Key（见下方 AI_EMBEDDED_KEY），失败/未配置时退回离线问答库 */
+const AI_FAQ = [
+  { kw:['黑洞','blackhole','black hole'], a:'黑洞是时空中引力极强、连光都无法逃逸的区域，边界称为"事件视界"。它通常由大质量恒星耗尽燃料后引力坍缩形成，2019 年 EHT 团队发布的 M87 黑洞影像是人类首张黑洞"照片"。' },
+  { kw:['光年','ly','light year'], a:'光年是距离单位，指光在真空中沿直线传播一年所经过的距离，约 9.46 万亿公里，常被误认为时间单位，其实是不折不扣的"长度"单位。' },
+  { kw:['红移','redshift'], a:'红移指天体发出的光谱线因天体远离观测者而向波长更长（红端）方向偏移的现象，是哈勃发现宇宙膨胀的关键证据，红移值越大通常意味着天体离我们越远、退行速度越快。' },
+  { kw:['系外行星','exoplanet','太阳系外行星'], a:'系外行星指太阳系以外、围绕其他恒星公转的行星。常用凌星法（行星遮挡恒星光造成亮度轻微下降）和视向速度法（行星引力让恒星轻微摆动）探测，开普勒、TESS 等任务已发现数千颗。' },
+  { kw:['超新星','supernova'], a:'超新星是大质量恒星演化末期的剧烈爆发（或白矮星吸积物质后失控热核反应），亮度可在短时间内暴增至整个星系的量级，残留物可能形成中子星或黑洞，也会把重元素抛散进星际空间。' },
+  { kw:['宇宙年龄','宇宙多大','宇宙多老'], a:'根据普朗克卫星对宇宙微波背景辐射的观测，目前宇宙年龄的最佳估计约为 138 亿年。' },
+  { kw:['星系','galaxy'], a:'星系是由恒星、气体、尘埃和暗物质通过引力束缚在一起的庞大天体系统，形态上常分为椭圆星系、旋涡星系（如银河系）和不规则星系。' },
+  { kw:['银河系','milky way'], a:'银河系是太阳系所在的棒旋星系，直径约 10-18 万光年，包含约 1000-4000 亿颗恒星，太阳位于其中一条旋臂（猎户臂）上，距银心约 2.6 万光年。' },
+  { kw:['中子星','neutron star'], a:'中子星是大质量恒星超新星爆发后留下的致密残骸，质量与太阳相当却只有城市大小，密度极高，快速自转的中子星会表现为脉冲星，周期性发出射电脉冲。' },
+  { kw:['脉冲星','pulsar'], a:'脉冲星是高速自转、沿磁轴方向发射电磁波束的中子星，由于自转轴与磁轴不重合，电磁波束像灯塔一样周期性扫过地球，被观测为极其规律的脉冲信号。' },
+  { kw:['大爆炸','宇宙起源','big bang'], a:'大爆炸理论认为宇宙起源于约 138 亿年前一个极高温高密度的状态，此后不断膨胀冷却，形成了今天的星系、恒星与元素；宇宙微波背景辐射是大爆炸遗留的"余晖"证据之一。' },
+  { kw:['暗物质','dark matter'], a:'暗物质是一种不发光、不与电磁波明显相互作用、但通过引力效应（如星系旋转曲线异常）被推断存在的物质，目前估计占宇宙总质量-能量的约 27%，其本质仍是未解之谜。' },
+  { kw:['暗能量','dark energy'], a:'暗能量是推动宇宙加速膨胀的一种假设性能量形式，占宇宙总质量-能量的约 68%，其物理本质尚不明确，是现代宇宙学最大的未解难题之一。' },
+  { kw:['视差','parallax'], a:'视差法是测量恒星距离的基础方法：地球绕太阳公转时从不同位置观察同一颗恒星，它相对背景恒星会有微小位置偏移，利用这个偏移角三角计算出距离，适用于较近的恒星。' },
+  { kw:['哈勃望远镜','hubble'], a:'哈勃空间望远镜于 1990 年发射，运行在约 540 公里高的近地轨道，不受大气扰动，拍摄了大量深空高清影像，是现代天文学最重要的观测设备之一。' },
+  { kw:['韦伯望远镜','jwst','james webb'], a:'詹姆斯·韦伯空间望远镜（JWST）于 2021 年发射，主镜直径 6.5 米，主要在红外波段观测，位于日地 L2 拉格朗日点，能看到比哈勃更古老、更遥远的宇宙早期星系。' },
+  { kw:['恒星','star','恒星演化'], a:'恒星是依靠核心核聚变发光发热的等离子体球，其一生取决于初始质量：类太阳恒星最终变为红巨星再演化为白矮星；大质量恒星则可能以超新星爆发收场，留下中子星或黑洞。' },
+  { kw:['数据集','数据来源','多少天体','多少张','几件','56 件','56件'], a:'本演示的数据集是从 ESO / NASA / SDSS 等公开来源精选的 56 件真实天体档案（图像与光谱），并不存储完整巡天数据。页面提到的 LSST 370 亿天体、LAMOST DR13 3082 万条光谱是公开巡天项目的整体规模，用来说明天文数据的体量。' }
+];
+/* 章节配置：与 activateSlide 的 idx 一一对应（0=首页 1=01数据洪流 2=02科学产出 3=03智能升华）
+   guide/questions 为各章引导语与推荐问题；facts 只描述页面中真实已实现的内容，供 AI 做上下文参考 */
+const AI_CHAPTERS = [
+  {
+    name: '首页',
+    guide: '你好呀，我是小星眸！准备好和我一起探索宇宙了吗？',
+    questions: ['这个系统可以做什么？', '什么是天文向量检索？', '带我了解整个系统。'],
+    facts: '系统是一个基于向量检索的海量天文多媒体交互探索平台，分为四章：首页封面、01 数据洪流、02 科学产出、03 智能升华。01 包含真实 SDSS 星系发射线光谱（可拖动红移）、向量检索技术架构、可交互的向量索引加速检索演示；02 包含四个子页：能力总览（相似天体查找、异常天体检测、跨波段匹配）、内容检索（形态相似检索 Demo、以图搜图 Demo、天体档案库）、跨模态融合（跨波段匹配 Demo、多模态联动 Demo）、数据可视化（CDS Aladin Lite 全天空漫游 Demo、t-SNE 三维可视化 Demo、光变曲线异常检测 Demo）；03 总结设计脉络与数据来源。'
+  },
+  {
+    name: '01 数据洪流',
+    guide: '面对海量天文数据，想知道如何快速找到相似天体吗？',
+    questions: ['这个演示用了多少真实数据？', '向量检索是如何工作的？', 'KNN 和 ANN 有什么区别？', '光谱红移是什么意思？'],
+    facts: '本章实际内容：真实 SDSS 星系发射线光谱（可拖动红移滑块观察谱线移动）、向量检索技术架构（Proxy 接入、Streaming 写入 + WAL 防丢、Data Node + 对象存储扩容、Query Node 向量索引）、可交互的向量索引加速检索演示。页面提到的 LSST、LAMOST 数字是公开巡天项目的整体规模；本演示数据集为 56 件精选真实天体档案，不存储完整巡天数据。'
+  },
+  {
+    name: '02 科学产出',
+    guide: '想体验以图搜图吗？我可以带你了解这些交互功能！',
+    questions: ['如何使用以图搜图功能？', '什么是多模态联动？', '如何进行全天空漫游？', '如何操作三维可视化？'],
+    facts: '本章是 02 科学产出，包含四个子页：能力总览（相似天体查找、异常天体检测、跨波段匹配）；内容检索（形态相似检索 Demo、以图搜图 Demo——基于真实 ESO 星系影像的颜色直方图做相似检索、天体档案库）；跨模态融合（跨波段匹配 Demo、多模态联动 Demo）；数据可视化（CDS Aladin Lite 全天空漫游 Demo、t-SNE 三维可视化 Demo 模拟示意、光变曲线异常检测 Demo 模拟示意）。其中 t-SNE 三维可视化与光变曲线异常检测为模拟示意数据，介绍时应如实说明。'
+  },
+  {
+    name: '03 智能升华',
+    guide: '从仰望星空到智能探索，想了解 AI 如何改变天文学吗？',
+    questions: ['AI 如何帮助天文学家发现天体？', '这个系统有哪些创新点？', '系统使用了哪些数据来源？', '未来还可以如何改进？'],
+    facts: '本章梳理从“寻美”到“智能”的设计脉络，并列出数据来源：SDSS、Milvus、ALMA Science Archive、SNAD、Aladin Lite、ESO、NRAO、EHT、Wikimedia Commons 等。'
+  }
+];
+const AI_WELCOME_KEY = 'skygazer_xm_welcome_seen';
+let aiChapterIdx = 0;
+let aiChapterInitialized = false;
+let aiRequestSeq = 0;
+let aiComposing = false;
+let aiWelcomeTimer = null, aiWelcomeHideTimer = null, aiWelcomeHideAt = 0, aiWelcomeRemain = 6000;
+let aiGuideShowTimer = null, aiGuideHideTimer = null, aiNodTimer = null, aiFabPressTimer = null;
+
+function findLocalFaq(text){
+  const q = (text || '').toLowerCase();
+  let best = null, bestScore = 0;
+  AI_FAQ.forEach(item=>{
+    let score = 0;
+    item.kw.forEach(k=>{ if(q.includes(k.toLowerCase())) score++; });
+    if(score > bestScore){ bestScore = score; best = item; }
+  });
+  return best;
+}
+function matchLocalFaq(text){
+  const hit = findLocalFaq(text);
+  return hit ? hit.a : '离线问答库里暂时没有覆盖这个问题，换个问法试试，或在联网环境下稍后重试。';
+}
+function aiEscapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderAiMarkdown(raw){
+  const lines = String(raw).replace(/\r\n?/g,'\n').split('\n');
+  const inline = s => aiEscapeHtml(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  let html = '', para = [], listType = null, inCode = false, codeBuf = [];
+  const flushPara = ()=>{ if(para.length){ html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; } };
+  const closeList = ()=>{ if(listType){ html += '</' + listType + '>'; listType = null; } };
+  for(const line of lines){
+    if(/^```/.test(line.trim())){
+      if(inCode){ html += '<pre><code>' + aiEscapeHtml(codeBuf.join('\n')) + '</code></pre>'; codeBuf = []; inCode = false; }
+      else { flushPara(); closeList(); inCode = true; }
+      continue;
+    }
+    if(inCode){ codeBuf.push(line); continue; }
+    const t = line.trim();
+    if(!t){ flushPara(); closeList(); continue; }
+    const hd = t.match(/^#{1,6}\s+(.*)$/);
+    const ul = t.match(/^[-*•]\s+(.*)$/);
+    const ol = t.match(/^\d+[.)、]\s*(.*)$/);
+    if(hd){ flushPara(); closeList(); html += '<p><strong>' + inline(hd[1]) + '</strong></p>'; continue; }
+    if(ul){ flushPara(); if(listType !== 'ul'){ closeList(); html += '<ul>'; listType = 'ul'; } html += '<li>' + inline(ul[1]) + '</li>'; continue; }
+    if(ol){ flushPara(); if(listType !== 'ol'){ closeList(); html += '<ol>'; listType = 'ol'; } html += '<li>' + inline(ol[1]) + '</li>'; continue; }
+    closeList(); para.push(t);
+  }
+  if(inCode && codeBuf.length) html += '<pre><code>' + aiEscapeHtml(codeBuf.join('\n')) + '</code></pre>';
+  flushPara(); closeList();
+  return html || '<p>' + inline(String(raw)) + '</p>';
+}
+function hideAiEmptyState(){
+  const empty = document.getElementById('aiEmpty');
+  if(empty) empty.style.display = 'none';
+}
+function showAiEmptyState(){
+  const empty = document.getElementById('aiEmpty');
+  if(empty) empty.style.display = '';
+}
+function appendAiMsg(text, who, opts){
+  const wrap = document.getElementById('aiMsgs');
+  if(!wrap) return null;
+  hideAiEmptyState();
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + who;
+  if(who === 'bot'){
+    const body = document.createElement('div');
+    body.className = 'xm-msg-body';
+    body.innerHTML = renderAiMarkdown(text);
+    div.appendChild(body);
+    if(opts && opts.note){
+      const note = document.createElement('div');
+      note.className = 'xm-msg-note';
+      note.textContent = opts.note;
+      div.appendChild(note);
+    }
+  }else{
+    div.textContent = text;
+  }
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+function removeAiThinking(){
+  const t = document.getElementById('aiThinking');
+  if(t) t.remove();
+}
+function showAiThinking(){
+  removeAiThinking();
+  const wrap = document.getElementById('aiMsgs');
+  if(!wrap) return;
+  hideAiEmptyState();
+  const div = document.createElement('div');
+  div.className = 'ai-msg bot xm-thinking';
+  div.id = 'aiThinking';
+  div.innerHTML = '<span class="xm-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>小星眸正在思考…</span>';
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function aiErrorText(err){
+  const msg = (err && err.message) || '';
+  if(err && err.name === 'AbortError') return '请求超时（9 秒内未收到响应）';
+  if(/^http \d+/.test(msg)) return 'AI 服务返回错误（' + msg.replace('http', 'HTTP') + '）';
+  if(msg === 'empty response') return 'AI 服务返回了空内容';
+  return '网络请求失败' + (msg ? '（' + msg + '）' : '');
+}
+function appendAiError(question, err){
+  const wrap = document.getElementById('aiMsgs');
+  if(!wrap) return;
+  hideAiEmptyState();
+  const div = document.createElement('div');
+  div.className = 'ai-msg xm-error';
+  const msg = document.createElement('div');
+  msg.textContent = '小星眸暂时没能回答这个问题：' + aiErrorText(err) + '。';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'xm-retry-btn';
+  retry.textContent = '重新发送';
+  retry.addEventListener('click', ()=>{
+    div.remove();
+    aiRequestAnswer(question);
+  });
+  div.appendChild(msg);
+  div.appendChild(retry);
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function aiRequestAnswer(q){
+  const key = AI_EMBEDDED_KEY;
+  const seq = ++aiRequestSeq;
+  const apply = fn => { if(seq === aiRequestSeq) fn(); };
+  if(!key){
+    apply(()=>appendAiMsg(matchLocalFaq(q), 'bot', { note: '离线问答库 · 关键词匹配，非 AI 生成' }));
+    return;
+  }
+  showAiThinking();
+  callOnlineAI(key, q, aiChapterIdx).then(text=>{
+    apply(()=>{
+      removeAiThinking();
+      appendAiMsg(text, 'bot');
+    });
+  }).catch(err=>{
+    apply(()=>{
+      removeAiThinking();
+      appendAiError(q, err);
+      const hit = findLocalFaq(q);
+      if(hit) appendAiMsg(hit.a, 'bot', { note: '离线问答库兜底 · 关键词匹配，非 AI 生成' });
+    });
+  });
+}
+function updateAiSendState(){
+  const input = document.getElementById('aiInput');
+  const btn = document.getElementById('aiSendBtn');
+  if(btn) btn.disabled = !(input && input.value.trim());
+}
+function autoGrowAiInput(){
+  const input = document.getElementById('aiInput');
+  if(!input) return;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 104) + 'px';
+}
+/* 浏览器直连 DeepSeek Chat Completions API（OpenAI 兼容协议；DeepSeek 对跨域请求放行，纯前端静态站点可直接 fetch，无需自建后端代理）
+   为了让任何打开本网页的人都能直接提问、无需各自填 Key，这里内嵌一个真实 DeepSeek Key——
+   这意味着任何打开本页面源码/浏览器网络面板的人都能看到它。请务必在 DeepSeek 控制台给这个 Key 单独设置一个很低的消费额度上限，
+   并在不再演示后随时可以删掉作废。留空字符串则相当于关闭在线功能，所有提问直接走离线问答库。 */
+const AI_EMBEDDED_KEY = 'sk-b4e40452d585491a958b3166927649a2';
+function aiSystemPrompt(chapterIdx){
+  const ch = AI_CHAPTERS[chapterIdx] || AI_CHAPTERS[0];
+  return '你是「巡天星眸」天文探索系统的 AI 助手「小星眸」。请用简洁清晰的中文回答天文学相关问题；如果问题与天文学无关，礼貌地引导对方回到天文话题。'
+    + '用户当前正在浏览「' + ch.name + '」章节。'
+    + '介绍本系统功能时只能依据以下真实内容，不要编造未实现的功能、数据或架构：' + ch.facts
+    + '不确定的信息请如实说明不知道。';
+}
+function callOnlineAI(key, question, chapterIdx){
+  const ctrl = new AbortController();
+  const timeout = setTimeout(()=>ctrl.abort(), 9000);
+  return fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'authorization': 'Bearer ' + key
+    },
+    signal: ctrl.signal,
+    body: JSON.stringify({
+      model: 'deepseek-flash',
+      max_tokens: 400,
+      messages: [
+        { role: 'system', content: aiSystemPrompt(chapterIdx) },
+        { role: 'user', content: question }
+      ]
+    })
+  }).then(res=>{
+    if(!res.ok) throw new Error('http ' + res.status);
+    return res.json();
+  }).then(data=>{
+    const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if(!text) throw new Error('empty response');
+    return text;
+  }).finally(()=>clearTimeout(timeout));
+}
+function sendAiMessage(textOverride){
+  const input = document.getElementById('aiInput');
+  const fromOverride = typeof textOverride === 'string';
+  const q = (fromOverride ? textOverride : (input && input.value) || '').trim();
+  if(!q) return;
+  if(!fromOverride && input){
+    input.value = '';
+    input.style.height = 'auto';
+  }
+  updateAiSendState();
+  appendAiMsg(q, 'user');
+  aiRequestAnswer(q);
+}
+window.sendAiMessage = sendAiMessage;
+
+/* ---------- 欢迎气泡 / 章节引导气泡 ---------- */
+function welcomeSeen(){
+  try{ return sessionStorage.getItem(AI_WELCOME_KEY) === '1'; }catch(e){ return false; }
+}
+function markWelcomeSeen(){
+  try{ sessionStorage.setItem(AI_WELCOME_KEY, '1'); }catch(e){}
+}
+function hideWelcomeBubble(){
+  const b = document.getElementById('xmWelcome');
+  if(b) b.classList.remove('show');
+  if(aiWelcomeHideTimer){ clearTimeout(aiWelcomeHideTimer); aiWelcomeHideTimer = null; }
+  markWelcomeSeen();
+}
+function showWelcomeBubble(){
+  const b = document.getElementById('xmWelcome');
+  if(!b || welcomeSeen()) return;
+  hideGuideBubble();
+  b.classList.add('show');
+  markWelcomeSeen();
+  aiWelcomeRemain = 6000;
+  aiWelcomeHideAt = Date.now();
+  aiWelcomeHideTimer = setTimeout(()=>hideWelcomeBubble(), aiWelcomeRemain);
+}
+function scheduleAiWelcome(){
+  if(welcomeSeen()) return;
+  if(aiWelcomeTimer) clearTimeout(aiWelcomeTimer);
+  aiWelcomeTimer = setTimeout(()=>{
+    aiWelcomeTimer = null;
+    const panel = document.getElementById('aiChatPanel');
+    if(panel && panel.classList.contains('show')){ markWelcomeSeen(); return; }
+    showWelcomeBubble();
+  }, 2000);
+}
+function pauseWelcomeTimer(){
+  const b = document.getElementById('xmWelcome');
+  if(!b || !b.classList.contains('show') || !aiWelcomeHideTimer) return;
+  clearTimeout(aiWelcomeHideTimer);
+  aiWelcomeHideTimer = null;
+  aiWelcomeRemain = Math.max(0, aiWelcomeRemain - (Date.now() - aiWelcomeHideAt));
+}
+function resumeWelcomeTimer(){
+  const b = document.getElementById('xmWelcome');
+  if(!b || !b.classList.contains('show') || aiWelcomeHideTimer) return;
+  aiWelcomeHideAt = Date.now();
+  aiWelcomeHideTimer = setTimeout(()=>hideWelcomeBubble(), aiWelcomeRemain);
+}
+function cancelGuideShow(){
+  if(aiGuideShowTimer){ clearTimeout(aiGuideShowTimer); aiGuideShowTimer = null; }
+}
+function cancelGuideHide(){
+  if(aiGuideHideTimer){ clearTimeout(aiGuideHideTimer); aiGuideHideTimer = null; }
+}
+function hideGuideBubble(){
+  cancelGuideShow();
+  cancelGuideHide();
+  const g = document.getElementById('xmGuide');
+  if(g) g.classList.remove('show');
+}
+function scheduleGuideShow(){
+  cancelGuideShow();
+  aiGuideShowTimer = setTimeout(()=>{
+    aiGuideShowTimer = null;
+    const panel = document.getElementById('aiChatPanel');
+    if(panel && panel.classList.contains('show')) return;
+    const w = document.getElementById('xmWelcome');
+    if(w && w.classList.contains('show')) return;
+    const g = document.getElementById('xmGuide');
+    if(g) g.classList.add('show');
+  }, 300);
+}
+function scheduleGuideHide(){
+  cancelGuideHide();
+  aiGuideHideTimer = setTimeout(()=>{
+    aiGuideHideTimer = null;
+    const g = document.getElementById('xmGuide');
+    if(g) g.classList.remove('show');
+  }, 300);
+}
+
+/* ---------- 章节感知：引导语 / 上下文栏 / 推荐问题 ---------- */
+function renderAiChapter(){
+  const ch = AI_CHAPTERS[aiChapterIdx] || AI_CHAPTERS[0];
+  const gt = document.getElementById('xmGuideText');
+  if(gt) gt.textContent = ch.guide;
+  const ctx = document.getElementById('aiContextText');
+  if(ctx) ctx.textContent = '当前探索 · ' + ch.name;
+  const eg = document.getElementById('aiEmptyGuide');
+  if(eg) eg.textContent = ch.guide;
+  const list = document.getElementById('aiRecList');
+  if(!list) return;
+  const STAR = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><polygon points="12,2 14.4,9.6 22,12 14.4,14.4 12,22 9.6,14.4 2,12 9.6,9.6" fill="currentColor"/></svg>';
+  const ARROW = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+  list.innerHTML = '';
+  ch.questions.forEach(q=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'xm-rec-btn';
+    const star = document.createElement('span');
+    star.className = 'xm-rec-star';
+    star.innerHTML = STAR;
+    const txt = document.createElement('span');
+    txt.className = 'xm-rec-txt';
+    txt.textContent = q;
+    const arrow = document.createElement('span');
+    arrow.className = 'xm-rec-arrow';
+    arrow.innerHTML = ARROW;
+    btn.appendChild(star);
+    btn.appendChild(txt);
+    btn.appendChild(arrow);
+    btn.addEventListener('click', ()=>sendAiMessage(q));
+    list.appendChild(btn);
+  });
+}
+function nodAiFab(){
+  const fab = document.getElementById('aiFab');
+  if(!fab) return;
+  fab.classList.remove('nod');
+  void fab.offsetWidth;
+  fab.classList.add('nod');
+  if(aiNodTimer) clearTimeout(aiNodTimer);
+  aiNodTimer = setTimeout(()=>{ fab.classList.remove('nod'); aiNodTimer = null; }, 660);
+}
+function onAiChapterChange(idx){
+  const safe = Math.max(0, Math.min(AI_CHAPTERS.length - 1, idx));
+  const changed = safe !== aiChapterIdx;
+  aiChapterIdx = safe;
+  renderAiChapter();
+  if(aiChapterInitialized && changed) nodAiFab();
+  aiChapterInitialized = true;
+}
+window.onAiChapterChange = onAiChapterChange;
+
+/* ---------- 对话窗口开关 / 清空 / 最小化 ---------- */
+function hideAiConfirm(){
+  const c = document.getElementById('aiConfirm');
+  if(c) c.classList.remove('show');
+}
+function updateMinBtn(){
+  const btn = document.getElementById('aiMinBtn');
+  const panel = document.getElementById('aiChatPanel');
+  if(!btn || !panel) return;
+  const min = panel.classList.contains('minimized');
+  btn.title = min ? '展开' : '最小化';
+  btn.setAttribute('aria-label', min ? '展开对话窗口' : '最小化对话窗口');
+}
+function clearAiConversation(){
+  aiRequestSeq++;
+  removeAiThinking();
+  const wrap = document.getElementById('aiMsgs');
+  if(wrap){
+    wrap.querySelectorAll('.ai-msg').forEach(el=>el.remove());
+  }
+  showAiEmptyState();
+  hideAiConfirm();
+}
+function openAiChat(){
+  const el = document.getElementById('aiChatPanel');
+  if(!el) return;
+  if(aiWelcomeTimer){ clearTimeout(aiWelcomeTimer); aiWelcomeTimer = null; }
+  hideWelcomeBubble();
+  hideGuideBubble();
+  el.classList.remove('minimized');
+  updateMinBtn();
+  hideAiConfirm();
+  el.classList.add('show');
+  el.setAttribute('aria-hidden', 'false');
+  const root = document.getElementById('xmRoot');
+  if(root) root.classList.add('chat-open');
+  updateAiSendState();
+  setTimeout(()=>{
+    const input = document.getElementById('aiInput');
+    if(input && el.classList.contains('show')) input.focus();
+  }, 80);
+}
+function closeAiChat(){
+  const el = document.getElementById('aiChatPanel');
+  if(!el || !el.classList.contains('show')) return;
+  el.classList.remove('show');
+  el.setAttribute('aria-hidden', 'true');
+  hideAiConfirm();
+  const root = document.getElementById('xmRoot');
+  if(root) root.classList.remove('chat-open');
+  setTimeout(()=>{
+    if(!el.classList.contains('show')){
+      const fab = document.getElementById('aiFab');
+      if(fab) fab.focus({ preventScroll: true });
+    }
+  }, 320);
+}
+function toggleAiChat(){
+  const el = document.getElementById('aiChatPanel');
+  if(!el) return;
+  if(el.classList.contains('show')) closeAiChat(); else openAiChat();
+}
+window.openAiChat = openAiChat;
+window.closeAiChat = closeAiChat;
+window.toggleAiChat = toggleAiChat;
+
+function initAiChat(){
+  const fab = document.getElementById('aiFab');
+  const panel = document.getElementById('aiChatPanel');
+  const input = document.getElementById('aiInput');
+  const sendBtn = document.getElementById('aiSendBtn');
+  const welcome = document.getElementById('xmWelcome');
+  const guide = document.getElementById('xmGuide');
+
+  renderAiChapter();
+
+  if(fab){
+    fab.addEventListener('click', ()=>{
+      fab.classList.add('pressing');
+      if(aiFabPressTimer) clearTimeout(aiFabPressTimer);
+      aiFabPressTimer = setTimeout(()=>{ fab.classList.remove('pressing'); aiFabPressTimer = null; }, 130);
+      openAiChat();
+    });
+    fab.addEventListener('mouseenter', ()=>{
+      pauseWelcomeTimer();
+      cancelGuideHide();
+      scheduleGuideShow();
+    });
+    fab.addEventListener('mouseleave', ()=>{
+      resumeWelcomeTimer();
+      scheduleGuideHide();
+    });
+  }
+  if(welcome){
+    welcome.addEventListener('click', e=>{
+      if(e.target.closest('.xm-bubble-close')) return;
+      hideWelcomeBubble();
+      openAiChat();
+    });
+    welcome.addEventListener('mouseenter', ()=>{ pauseWelcomeTimer(); cancelGuideHide(); });
+    welcome.addEventListener('mouseleave', ()=>{ resumeWelcomeTimer(); });
+    const wc = document.getElementById('xmWelcomeClose');
+    if(wc) wc.addEventListener('click', e=>{ e.stopPropagation(); hideWelcomeBubble(); });
+  }
+  if(guide){
+    guide.addEventListener('click', e=>{
+      if(e.target.closest('.xm-bubble-close')) return;
+      hideGuideBubble();
+      openAiChat();
+    });
+    guide.addEventListener('mouseenter', ()=>{ cancelGuideHide(); pauseWelcomeTimer(); });
+    guide.addEventListener('mouseleave', ()=>{ scheduleGuideHide(); resumeWelcomeTimer(); });
+    const gc = document.getElementById('xmGuideClose');
+    if(gc) gc.addEventListener('click', e=>{ e.stopPropagation(); hideGuideBubble(); });
+  }
+
+  const clearBtn = document.getElementById('aiClearBtn');
+  if(clearBtn) clearBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    const c = document.getElementById('aiConfirm');
+    if(c) c.classList.toggle('show');
+  });
+  const okBtn = document.getElementById('aiConfirmOk');
+  if(okBtn) okBtn.addEventListener('click', clearAiConversation);
+  const cancelBtn = document.getElementById('aiConfirmCancel');
+  if(cancelBtn) cancelBtn.addEventListener('click', hideAiConfirm);
+  const minBtn = document.getElementById('aiMinBtn');
+  if(minBtn) minBtn.addEventListener('click', ()=>{
+    if(!panel) return;
+    const min = panel.classList.toggle('minimized');
+    updateMinBtn();
+    if(!min && input) setTimeout(()=>input.focus(), 50);
+  });
+  const closeBtn = document.getElementById('aiCloseBtn');
+  if(closeBtn) closeBtn.addEventListener('click', closeAiChat);
+  document.addEventListener('click', e=>{
+    const c = document.getElementById('aiConfirm');
+    if(c && c.classList.contains('show') && !e.target.closest('#aiConfirm') && !e.target.closest('#aiClearBtn')) hideAiConfirm();
+  });
+
+  if(input){
+    input.addEventListener('input', ()=>{ updateAiSendState(); autoGrowAiInput(); });
+    input.addEventListener('compositionstart', ()=>{ aiComposing = true; });
+    input.addEventListener('compositionend', ()=>{ aiComposing = false; });
+    input.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' && !e.shiftKey){
+        if(e.isComposing || aiComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        sendAiMessage();
+      }
+    });
+  }
+  if(sendBtn) sendBtn.addEventListener('click', ()=>sendAiMessage());
+  updateAiSendState();
+
+  document.addEventListener('keydown', e=>{
+    if(e.key !== 'Escape') return;
+    const c = document.getElementById('aiConfirm');
+    if(c && c.classList.contains('show')){ hideAiConfirm(); return; }
+    if(panel && panel.classList.contains('show')) closeAiChat();
+  });
+
+  scheduleAiWelcome();
+}
+
 /* ---------- init ---------- */
 document.addEventListener('DOMContentLoaded', ()=>{
   initSpectrumChart();
@@ -1810,5 +2452,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   initAladin();
   initCluster3D();
   initVectorQueryDemo();
+  initAiChat();
   activateSlide(0);
 });
